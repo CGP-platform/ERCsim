@@ -67,6 +67,22 @@ p{margin:0 0 8px;line-height:1.45;}
 .section-label{font-size:12px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);margin:18px 0 8px;}
 .section-label:first-child{margin-top:0;}
 
+/* 9-line / MIST briefing cards */
+.mil-card{background:#0a1122;border:1px solid #1c2e4a;border-radius:12px;padding:12px 14px;margin-top:10px;}
+.mil-card h4{font-size:11.5px;letter-spacing:.6px;text-transform:uppercase;color:var(--accent);margin:0 0 8px;}
+.mil-line{display:flex;gap:8px;font-size:12.5px;line-height:1.5;padding:2px 0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;}
+.mil-num{color:#5b7593;flex:none;width:20px;font-weight:700;}
+.mil-label{color:#7791ac;flex:none;width:88px;}
+.mil-val{color:#dbe7f7;}
+.mist-row{display:flex;gap:8px;font-size:13px;line-height:1.5;padding:3px 0;}
+.mist-letter{color:#001018;background:var(--purple);border-radius:5px;width:20px;height:20px;flex:none;
+  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:11px;margin-top:1px;}
+
+/* monitor alert (easy-mode acute-change prompt) */
+.monitor-alert{background:linear-gradient(180deg,rgba(34,211,238,.14),rgba(34,211,238,.05));border:1px solid var(--accent);
+  border-radius:11px;padding:11px 13px;margin-bottom:12px;font-size:13px;line-height:1.5;color:#c9f4fd;}
+.monitor-alert b{color:var(--accent);}
+
 /* progress */
 .progress-wrap{margin-bottom:14px;}
 .progress-bar{display:flex;gap:5px;margin-bottom:6px;}
@@ -162,11 +178,11 @@ canvas.wave{width:100%;height:52px;display:block;}
 
 const DIFFICULTY = {
   easy:      { label:'Easy',      timer:0,  hints:'shown',  vitalMult:0.55, scoreMult:1.0,
-               desc:'Self-paced. Field-guide hints stay visible. Vitals respond gently. Best for first exposure to ERC flow.' },
+               desc:'Self-paced. Field-guide hints stay visible. Vitals respond gently. Acute changes are flagged on the monitor for you. Best for first exposure to ERC flow.' },
   moderate:  { label:'Moderate',  timer:40, hints:'button', vitalMult:1.0,  scoreMult:1.25,
-               desc:'40 seconds per decision. Hints cost points. Vitals respond realistically. Extra in-flight complication.' },
+               desc:'40 seconds per decision. Hints cost points. Vitals respond realistically. Extra in-flight complications, and no on-screen alert — you have to catch deterioration on the monitor yourself.' },
   difficult: { label:'Difficult', timer:20, hints:'none',   vitalMult:1.7,  scoreMult:1.6,
-               desc:'20 seconds per decision. No hints. Vitals swing hard on mistakes. Full complication set, strict scoring.' }
+               desc:'20 seconds per decision. No hints. Vitals swing hard on mistakes. Full complication set, no alerts, strict scoring — read the waveform or fall behind.' }
 };
 
 const CATEGORY_NAMES = {
@@ -370,9 +386,11 @@ const RW_T3 = [
    smog:'SMOG p.215-216 — Altitude Physiology and Patient Transfer',
    vitalEffect:{ correct:{spo2:1}, incorrect:{spo2:-5, etco2:3}, timeout:{spo2:-7, etco2:4} } },
 
- { id:'p3_2', phase:3, category:'A', type:'mcq', modes:['moderate','difficult'],
+ { id:'p3_2', phase:3, category:'A', type:'mcq', acute:true,
    prompt:'In-Flight Complication — Ventilator Alarm',
-   detail:'Ventilator high-pressure alarm sounds. SpO2 begins to fall. What is your FIRST action?',
+   detail:'Ventilator high-pressure alarm sounds mid-flight. What is your FIRST action?',
+   easyAlert:'🔔 MONITOR ALERT — SpO2 falling and EtCO2 climbing on the display. High airway pressure + falling SpO2 mid-flight is a lost-airway emergency. Act now.',
+   preEffect:{ spo2:-9, etco2:7, hr:10 },
    options:[
      {id:'a', text:'Increase FiO2 to 100% on the ventilator and wait'},
      {id:'b', text:'Disconnect the ventilator, bag with BVM + 100% O2, begin the DOPE algorithm'},
@@ -444,19 +462,18 @@ const RW_T3 = [
 
 const RW_T4 = [
  { id:'p4_1', phase:4, category:'DOC', type:'checklist',
-   prompt:'Building the Hand-off Report',
-   detail:'Preparing your verbal and written report for the receiving team.',
+   prompt:'Deliver Your MIST Report',
+   detail:'Handing off to the receiving trauma team. Select the correct MIST-formatted statements for this patient — Mechanism, Injuries, Signs, Treatment given.',
    options:[
-     {id:'a', text:'Administrative data'},
-     {id:'b', text:'Most current laboratory data'},
-     {id:'c', text:'Mechanism of Injury (MOI)'},
-     {id:'d', text:'Diagnosis'},
-     {id:'e', text:'Procedures performed'},
-     {id:'f', text:'Personal opinions about the sending facility\'s care'}],
-   correct:['a','b','c','d','e'],
-   feedback:{ correct:'Correct — administrative data, labs, MOI, diagnosis, and procedures make up the required hand-off report.',
-              incorrect:'The hand-off report is factual: administrative data, labs, MOI, diagnosis, and procedures — leave opinions about other facilities out of it.' },
-   smog:'SMOG p.220/223 — Post-Op & CC Interfacility Transfer, Patient Care Report',
+     {id:'a', text:'M — Small FPV drone-dropped munition, blast + fragmentation, point of injury'},
+     {id:'b', text:'I — Right thigh fragmentation wound with arterial hemorrhage (tourniquet-controlled), facial fragmentation, suspected TBI, treated tension pneumothorax'},
+     {id:'c', text:'S — Current vitals and trend since pickup, GCS, monitor readings'},
+     {id:'d', text:'T — Tourniquet, needle decompression, airway secured, IV access x2, blood product status, medications given'},
+     {id:'e', text:'Your personal opinion on how the ground unit could have prevented the strike'}],
+   correct:['a','b','c','d'],
+   feedback:{ correct:'Correct — Mechanism, Injuries, Signs, and Treatment given, delivered in that order, is exactly what the receiving team needs.',
+              incorrect:'Stick to MIST — mechanism, injuries, signs, and treatment given. Leave commentary about the incident out of the clinical hand-off.' },
+   smog:'SMOG p.220/223 — Post-Op & CC Interfacility Transfer, Patient Care Report (MIST format)',
    vitalEffect:{ correct:{}, incorrect:{}, timeout:{} } },
 
  { id:'p4_2', phase:4, category:'DOC', type:'mcq',
@@ -665,9 +682,11 @@ const TI_T3 = [
    smog:'SMOG p.16 — Ventilator Management, Lower/Higher PEEP-FiO2 Titration Table (ARDSNet ARMA)',
    vitalEffect:{ correct:{spo2:6}, incorrect:{spo2:-8, hr:6}, timeout:{spo2:-11, hr:9} } },
 
- { id:'ti_p3_3', phase:3, category:'A', type:'mcq', modes:['moderate','difficult'],
+ { id:'ti_p3_3', phase:3, category:'A', type:'mcq', acute:true,
    prompt:'In-Flight Complication — Ventilator Alarm',
-   detail:'High-pressure alarm sounds mid-flight. SpO2 begins to fall rapidly.',
+   detail:'High-pressure alarm sounds mid-flight.',
+   easyAlert:'🔔 MONITOR ALERT — SpO2 falling rapidly and EtCO2 climbing. High airway pressure + falling SpO2 in a ventilated patient is a lost-airway emergency. Act now.',
+   preEffect:{ spo2:-9, etco2:7, hr:10 },
    options:[
      {id:'a', text:'Increase FiO2 to 100% on the ventilator and wait'},
      {id:'b', text:'Disconnect the ventilator, bag with BVM + 100% O2, begin the DOPE algorithm'},
@@ -725,19 +744,18 @@ const TI_T3 = [
 
 const TI_T4 = [
  { id:'ti_p4_1', phase:4, category:'DOC', type:'checklist',
-   prompt:'Building the Hand-off Report',
-   detail:'Preparing your verbal and written report, including ventilator settings, for the receiving team.',
+   prompt:'Deliver Your MIST Report',
+   detail:'Handing off to the receiving ICU team. Select the correct MIST-formatted statements for this patient — Mechanism, Injuries, Signs, Treatment given.',
    options:[
-     {id:'a', text:'Administrative data'},
-     {id:'b', text:'Most current labs / ABG data'},
-     {id:'c', text:'Mechanism of injury / clinical course'},
-     {id:'d', text:'Diagnosis and current ventilator settings'},
-     {id:'e', text:'Procedures performed'},
-     {id:'f', text:'Personal opinions about the sending facility\'s care'}],
-   correct:['a','b','c','d','e'],
-   feedback:{ correct:'Correct — administrative data, labs/ABG, clinical course, diagnosis with current vent settings, and procedures make up the required hand-off report.',
-              incorrect:'The hand-off report is factual: administrative data, labs/ABG, clinical course, diagnosis with current vent settings, and procedures — leave opinions about other facilities out of it.' },
-   smog:'SMOG p.220/223 — Post-Op & CC Interfacility Transfer, Patient Care Report',
+     {id:'a', text:'M — Struck by indirect/loitering-munition fire on a rooftop position, blunt/blast thoracic trauma, 2 days prior'},
+     {id:'b', text:'I — Bilateral pulmonary contusions progressing to ARDS; no external hemorrhage'},
+     {id:'c', text:'S — Current vitals, ventilator settings, SpO2/EtCO2 trend, most recent ABG'},
+     {id:'d', text:'T — Intubated Day 0, lung-protective ventilation, sedation per orders, PEEP/FiO2 titrated in flight'},
+     {id:'e', text:'Speculation on how long the ARDS will take to resolve'}],
+   correct:['a','b','c','d'],
+   feedback:{ correct:'Correct — Mechanism, Injuries, Signs, and Treatment given, delivered in that order, is exactly what the receiving ICU team needs.',
+              incorrect:'Stick to MIST — mechanism, injuries, signs, and treatment given. Leave prognosis speculation out of the clinical hand-off.' },
+   smog:'SMOG p.220/223 — Post-Op & CC Interfacility Transfer, Patient Care Report (MIST format)',
    vitalEffect:{ correct:{}, incorrect:{}, timeout:{} } },
 
  { id:'ti_p4_2', phase:4, category:'DOC', type:'mcq',
@@ -920,9 +938,11 @@ const SU_T3 = [
    smog:'SMOG p.34 — Altitude Illness, Notes/Cautions ("monitor... note any changes")',
    vitalEffect:{ correct:{}, incorrect:{hr:3}, timeout:{hr:5} } },
 
- { id:'su_p3_3', phase:3, category:'R', type:'mcq', modes:['moderate','difficult'],
+ { id:'su_p3_3', phase:3, category:'R', type:'mcq', acute:true,
    prompt:'In-Flight Complication — Concurrent HAPE',
    detail:'New crackles on auscultation, tachypnea, and a productive cough with pink frothy sputum.',
+   easyAlert:'🔔 MONITOR ALERT — SpO2 dropping and HR climbing. Respiratory symptoms plus falling SpO2 at altitude suggests HAPE developing on top of the HACE. Act now.',
+   preEffect:{ spo2:-7, hr:8 },
    options:[
      {id:'a', text:'These findings are incidental — continue as planned'},
      {id:'b', text:'Recognize evolving HAPE: increase O2, consider Nifedipine ER per protocol, consider assisted ventilation'},
@@ -980,18 +1000,18 @@ const SU_T3 = [
 
 const SU_T4 = [
  { id:'su_p4_1', phase:4, category:'DOC', type:'checklist',
-   prompt:'Building the Hand-off Report',
-   detail:'Preparing your verbal and written report for the receiving team.',
+   prompt:'Deliver Your MIST Report',
+   detail:'Handing off to the receiving ED team. Select the correct MIST-formatted statements for this patient — Mechanism, Illness, Signs, Treatment given.',
    options:[
-     {id:'a', text:'Administrative data'},
-     {id:'b', text:'Onset timeline and symptom progression'},
-     {id:'c', text:'Working diagnosis (AMS/HACE/HAPE) and treatment given'},
-     {id:'d', text:'Response to treatment / current status'},
-     {id:'e', text:'Personal opinions about the sending unit\'s decision to stay at altitude'}],
+     {id:'a', text:'M — Non-traumatic; rapid ascent to 11,500 ft OP with no acclimatization period'},
+     {id:'b', text:'I — AMS progressing to HACE; monitor for concurrent HAPE'},
+     {id:'c', text:'S — Current vitals, mental status/GCS trend, SpO2'},
+     {id:'d', text:'T — High-flow O2, Dexamethasone given, altitude/descent managed in flight, Nifedipine if HAPE treated'},
+     {id:'e', text:'Opinions on whether the unit should be posted at that altitude'}],
    correct:['a','b','c','d'],
-   feedback:{ correct:'Correct — administrative data, onset/progression, working diagnosis with treatment given, and current status make up the required hand-off report.',
-              incorrect:'The hand-off report is factual: administrative data, onset/progression, working diagnosis with treatment given, and current status — leave opinions about other units\' decisions out of it.' },
-   smog:'SMOG p.220/223 — Post-Op & CC Interfacility Transfer, Patient Care Report',
+   feedback:{ correct:'Correct — Mechanism, Illness/Injuries, Signs, and Treatment given, delivered in that order, is exactly what the receiving team needs.',
+              incorrect:'Stick to MIST — mechanism, illness/injuries, signs, and treatment given. Leave opinions about unit posting decisions out of the clinical hand-off.' },
+   smog:'SMOG p.220/223 — Post-Op & CC Interfacility Transfer, Patient Care Report (MIST format)',
    vitalEffect:{ correct:{}, incorrect:{}, timeout:{} } },
 
  { id:'su_p4_2', phase:4, category:'DOC', type:'mcq',
@@ -1024,14 +1044,308 @@ const SU_T4 = [
 ];
 
 /* ---------------------------------------------------------------------------------------
+   SCENARIO 4 — "Vandal 5": HMMWV rollover, blunt TBI with impending herniation
+   A "simple" non-strike mechanism — Cushing's Triad recognition, ICP management, and the
+   temptation to over-ventilate carry this one.
+   --------------------------------------------------------------------------------------- */
+const VD_T1 = [
+ { id:'vd_p1_1', phase:1, category:'NEURO', type:'mcq',
+   prompt:'Recognize Impending Herniation',
+   detail:'On exam: HR 58 and falling, BP 156/94 and rising, respirations 10/min and irregular. Left pupil 6mm and sluggish, right pupil 3mm and reactive. GCS 9 and trending down.',
+   options:[
+     {id:'a', text:'These are unremarkable post-accident vitals — no urgent concern'},
+     {id:'b', text:'This is Cushing\'s Triad (bradycardia, hypertension/widening pulse pressure, irregular respirations) plus anisocoria — treat as impending herniation'},
+     {id:'c', text:'Reassure the patient and reassess in 30 minutes'},
+     {id:'d', text:'Focus only on the scalp laceration — it\'s the most visible injury'}],
+   correct:'b',
+   feedback:{ correct:'Correct — Cushing\'s Triad (relative bradycardia, hypertension/widening pulse pressure, irregular respirations) plus a dilated or unequal pupil is impending herniation until proven otherwise. This changes your whole treatment priority.',
+              incorrect:'Bradycardia + hypertension + irregular respirations is Cushing\'s Triad, and combined with anisocoria it means impending herniation — not a reassuring picture, and not something to defer for a visible-but-minor wound.' },
+   smog:'SMOG p.29 — Head Injury/TBI, Evidence of Impending Herniation',
+   vitalEffect:{ correct:{hr:3}, incorrect:{hr:-4, sbp:8}, timeout:{hr:-6, sbp:10} } },
+
+ { id:'vd_p1_2', phase:1, category:'A', type:'mcq',
+   prompt:'Airway — Low Threshold to RSI',
+   detail:'GCS 9 and declining, patient increasingly difficult to arouse, gag reflex diminishing.',
+   options:[
+     {id:'a', text:'Reassure and reassess in 15 minutes'},
+     {id:'b', text:'Low threshold to RSI given the deteriorating GCS/mental status — establish a definitive airway'},
+     {id:'c', text:'NPA only; defer intubation'},
+     {id:'d', text:'Wait for hospital arrival to secure the airway'}],
+   correct:'b',
+   feedback:{ correct:'Correct — a deteriorating GCS/mental status is a low threshold for RSI. Don\'t wait for GCS to bottom out before securing the airway.',
+              incorrect:'A deteriorating GCS/mental status is a low threshold for RSI in head injury — an NPA alone or waiting for arrival won\'t protect this airway much longer.' },
+   smog:'SMOG p.29 — Head Injury/TBI, "Low threshold to RSI if deteriorating GCS / mental status"',
+   vitalEffect:{ correct:{spo2:1, etco2:-1}, incorrect:{spo2:-4}, timeout:{spo2:-6} } },
+
+ { id:'vd_p1_3', phase:1, category:'GEN', type:'mcq',
+   prompt:'Spinal Motion Restriction',
+   detail:'HMMWV rollover with partial ejection — unrestrained rear passenger.',
+   options:[
+     {id:'a', text:'Apply spinal motion restriction (C-collar + secure to litter) — rollover/ejection from a motorized vehicle is a dangerous MOI'},
+     {id:'b', text:'Skip spinal precautions since the patient is moving all extremities'},
+     {id:'c', text:'Only apply spinal precautions if the patient reports neck pain'},
+     {id:'d', text:'Spinal precautions aren\'t indicated for vehicle rollovers'}],
+   correct:'a',
+   feedback:{ correct:'Correct — rollover or ejection from any motorized vehicle is explicitly listed as a dangerous MOI indicating spinal immobilization.',
+              incorrect:'Rollover or ejection from any motorized vehicle is explicitly listed as a dangerous MOI — moving extremities or the absence of neck pain doesn\'t rule it out in a patient with a declining GCS.' },
+   smog:'SMOG p.10 — Universal Patient Care, spinal immobilization indications',
+   vitalEffect:{ correct:{}, incorrect:{}, timeout:{} } },
+
+ { id:'vd_p1_4', phase:1, category:'C', type:'checklist',
+   prompt:'Circulation & Adjuncts',
+   detail:'Establishing access; no major external hemorrhage, but a TBI with declining GCS.',
+   options:[
+     {id:'a', text:'Establish IV/IO access'},
+     {id:'b', text:'Consider TXA 2g IV/IO over 10 minutes (moderate-to-severe TBI)'},
+     {id:'c', text:'Consider Levetiracetam (Keppra) 1500mg IV/IO over 15 min for seizure prophylaxis (severe TBI)'},
+     {id:'d', text:'Give a large crystalloid bolus regardless of blood pressure'}],
+   correct:['a','b','c'],
+   feedback:{ correct:'Correct — access, TXA, and seizure prophylaxis with Levetiracetam are indicated for moderate-to-severe TBI. This patient is hypertensive, not hypotensive — an indiscriminate fluid bolus isn\'t indicated and could worsen cerebral edema.',
+              incorrect:'This patient is hypertensive (part of Cushing\'s Triad), not in hypovolemic shock — don\'t reflexively bolus fluids. Do get access, and consider TXA and Levetiracetam per TBI guidance.' },
+   smog:'SMOG p.29 — Head Injury/TBI, Treatment (TXA, Levetiracetam)',
+   vitalEffect:{ correct:{sbp:-2}, incorrect:{sbp:6}, timeout:{sbp:8} } },
+
+ { id:'vd_p1_5', phase:1, category:'GEN', type:'checklist',
+   prompt:'Ground Pick-Up — Final Actions',
+   detail:'Litter team is staged roadside, aircraft is on final approach.',
+   options:[
+     {id:'a', text:'Attempt to gain patient info prior to landing'},
+     {id:'b', text:'Ensure roadway/scene security'},
+     {id:'c', text:'Collect documentation'},
+     {id:'d', text:'Brief and guide the litter team to the aircraft'},
+     {id:'e', text:'Skip documentation collection to save time'}],
+   correct:['a','b','c','d'],
+   feedback:{ correct:'Correct — these are the standard Ground Pick-Up actions. Documentation should still be collected, never skipped.',
+              incorrect:'Documentation should still be collected during pick-up, even for a single-vehicle accident — skipping it leaves the receiving team without the full picture.' },
+   smog:'SMOG p.11 — Tactical Evacuation, Ground "Pick-Up" Phase',
+   vitalEffect:{ correct:{}, incorrect:{}, timeout:{} } },
+];
+
+const VD_T2 = [
+ { id:'vd_p2_1', phase:2, category:'NEURO', type:'checklist',
+   prompt:'Evidence of Elevated ICP — Initiate Treatment',
+   detail:'Signs of elevated ICP/herniation confirmed. Preparing for transport.',
+   options:[
+     {id:'a', text:'Elevate head of litter 30–45 degrees'},
+     {id:'b', text:'Administer 3% Hypertonic Saline 250mL IV/IO over 10–20 minutes'},
+     {id:'c', text:'Target SBP >110, SpO2 >95%, EtCO2 35–45 (normo-ventilation)'},
+     {id:'d', text:'Hyperventilate aggressively now to "buy time"'}],
+   correct:['a','b','c'],
+   feedback:{ correct:'Correct — head-of-bed elevation, hypertonic saline, and the SBP/SpO2/EtCO2 targets are the standard elevated-ICP bundle. Routine hyperventilation is avoided.',
+              incorrect:'Routine hyperventilation is avoided in TBI — it\'s reserved for brief use only during frank herniation, not as a first-line "buy time" move. Elevate the head, give hypertonic saline, and target SBP >110 / SpO2 >95% / EtCO2 35–45.' },
+   smog:'SMOG p.29 — Head Injury/TBI, Evidence of Elevated ICP',
+   vitalEffect:{ correct:{hr:3, etco2:-1}, incorrect:{hr:-5, sbp:8}, timeout:{hr:-7, sbp:10} } },
+
+ { id:'vd_p2_2', phase:2, category:'A', type:'mcq',
+   prompt:'DO NOW — "A" (Airway)',
+   detail:'Preparing to secure the patient for transport.',
+   options:[
+     {id:'a', text:'Reassess & document airway/ETT security; apply/confirm C-collar for airway and spinal stability'},
+     {id:'b', text:'Assume the field airway check is still valid'},
+     {id:'c', text:'Defer the C-collar until arrival, it can wait'},
+     {id:'d', text:'Loosen the C-collar to "let the patient breathe easier"'}],
+   correct:'a',
+   feedback:{ correct:'Correct — reassess and document the airway, and apply/confirm the C-collar for both airway stability and spinal precautions before transport.',
+              incorrect:'The airway gets reassessed and documented, and the C-collar confirmed for both airway stability and spinal precautions — never assumed, deferred, or loosened.' },
+   smog:'SMOG p.224 — Facility Transfer Checklist, "A" (DO NOW): "Apply C-collar for airway stability"',
+   vitalEffect:{ correct:{spo2:1}, incorrect:{spo2:-3}, timeout:{spo2:-5} } },
+
+ { id:'vd_p2_3', phase:2, category:'C', type:'checklist', onComplete:'activateMonitor',
+   prompt:'Place Patient on Monitor',
+   detail:'Setting up continuous monitoring before load. This step brings the patient onto the cardiac / SpO2 / ETCO2 monitor — the live monitor panel will activate once you submit.',
+   options:[
+     {id:'a', text:'Set up monitor, zero all pressure lines'},
+     {id:'b', text:'Ensure IV access x2 minimum'},
+     {id:'c', text:'Commit to continuous monitoring q5–10 min per TBI guidance'},
+     {id:'d', text:'Review CBC/chemistry results if available'},
+     {id:'e', text:'Check monitor once at cruise altitude and again before landing — that\'s enough'}],
+   correct:['a','b','c','d'],
+   feedback:{ correct:'Correct — monitor zeroed, IV access x2, a commitment to reassessment every 5–10 minutes, and a labs review. A TBI patient needs closer monitoring than a quick bookend check.',
+              incorrect:'TBI patients need continuous monitoring with reassessment every 5–10 minutes, not a single mid-flight check — along with a zeroed monitor, IV access x2, and a labs review.' },
+   smog:'SMOG p.224 — Facility Transfer Checklist, "C" (DO NOW); p.29 "Ensure continuous monitoring q 5-10 min"',
+   vitalEffect:{ correct:{hr:2}, incorrect:{hr:-3}, timeout:{hr:-5} } },
+
+ { id:'vd_p2_4', phase:2, category:'GEN', type:'checklist',
+   prompt:'TAKE WITH — Equipment Pack',
+   detail:'Final equipment check before wheels-up.',
+   options:[
+     {id:'a', text:'3% Hypertonic Saline / Mannitol per orders'},
+     {id:'b', text:'Extra ETT / BVM / suction'},
+     {id:'c', text:'C-collar and spinal immobilization equipment'},
+     {id:'d', text:'Manometer and capnography'},
+     {id:'e', text:'Patient\'s personal weapon'}],
+   correct:['a','b','c','d'],
+   feedback:{ correct:'Correct — ICP medications, airway backups, spinal equipment, and monitoring gear round out the pack for a TBI transfer.',
+              incorrect:'A TBI transfer needs ICP medications, airway backups, spinal immobilization equipment, and monitoring gear — personal weapons and effects are handled through separate channels, not the medical kit.' },
+   smog:'SMOG p.224 — Facility Transfer Checklist, "TAKE WITH IN FLIGHT"',
+   vitalEffect:{ correct:{}, incorrect:{}, timeout:{} } },
+
+ { id:'vd_p2_5', phase:2, category:'DOC', type:'dynamic-go-hold',
+   prompt:'Pre-Transfer GO / HOLD Decision',
+   detail:'Check the live monitor against JTS pre-transfer criteria: HR 50–120/min, SBP >90 mmHg (MAP >60), SpO2 >90–96% on FiO2 <50%, Temp >95°F/35°C. Do NOT transport if HR <50 or >120, SBP <90, temp <35°C, or SpO2 <90% on supplemental O2 unless documented urgent need.',
+   options:[
+     {id:'a', text:'Proceed — values are within acceptable pre-transfer parameters'},
+     {id:'b', text:'Hold — address the out-of-range parameter(s), or document why transfer cannot wait'}],
+   feedback:{ correct:'Correct read of the monitor against the JTS pre-transfer criteria.',
+              incorrect:'Re-check the monitor against JTS pre-transfer criteria: HR 50–120, SBP >90, SpO2 >90–96%, Temp >95°F/35°C. Any one out of range means Hold and mitigate (or document urgent need) before wheels-up — though for TBI, note the target SBP is actually higher (>110) once airborne.' },
+   smog:'SMOG p.218-219 — Pre-Transfer Patient Status Requirements',
+   vitalEffect:{ correct:{sbp:2, hr:1}, incorrect:{sbp:-4, hr:-3}, timeout:{sbp:-4, hr:-3} } },
+];
+
+const VD_T3 = [
+ { id:'vd_p3_1', phase:3, category:'ALT', type:'mcq',
+   prompt:'Altitude Consideration',
+   detail:'Terrain requires a climb toward 7,000 ft MSL.',
+   options:[
+     {id:'a', text:'No blanket altitude restriction is needed for TBI alone at typical rotary-wing altitudes — stay vigilant for evidence of elevated ICP and treat per guideline if it appears'},
+     {id:'b', text:'Automatically ground the aircraft for any head injury'},
+     {id:'c', text:'Require descent to sea level for the entire flight'},
+     {id:'d', text:'Refuse any altitude change for the rest of the mission'}],
+   correct:'a',
+   feedback:{ correct:'Correct — unlike pneumothorax, there\'s little concern of altitude-related ICP elevation at typical rotary-wing altitudes. Stay alert for evidence of elevated ICP and treat per guideline if it appears, rather than imposing a blanket restriction.',
+              incorrect:'TBI alone doesn\'t carry the same altitude restriction that pneumothorax does at typical rotary-wing altitudes — the priority is staying vigilant for evidence of elevated ICP and treating per guideline, not grounding the aircraft or forcing sea-level flight.' },
+   smog:'SMOG p.215 — Altitude Physiology, Head Injury',
+   vitalEffect:{ correct:{}, incorrect:{hr:-2}, timeout:{hr:-3} } },
+
+ { id:'vd_p3_2', phase:3, category:'NEURO', type:'mcq', acute:true,
+   prompt:'In-Flight Complication — Ventilation Check',
+   detail:'Mid-flight, the ETT briefly disconnects during patient repositioning. Your partner bags the patient rapidly while you reconnect the circuit.',
+   easyAlert:'🔔 MONITOR ALERT — EtCO2 has dropped to the low 20s (goal 35–45). Rapid bagging after the disconnect is over-ventilating this TBI patient. Slow the rate now.',
+   preEffect:{ etco2:-16, hr:-3 },
+   options:[
+     {id:'a', text:'Continue at the same rate — a lower EtCO2 helps reduce brain swelling'},
+     {id:'b', text:'Recognize inadvertent hyperventilation; slow the rate to target EtCO2 35 (normo-ventilation), avoid sustained hyperventilation'},
+     {id:'c', text:'Hold ventilation entirely for one minute to "reset"'},
+     {id:'d', text:'Switch to 100% FiO2 only — rate doesn\'t matter'}],
+   correct:'b',
+   feedback:{ correct:'Correct — hyperventilation drops EtCO2 and causes cerebral vasoconstriction. It\'s useful only briefly during frank herniation (target EtCO2 35, no more than 20 minutes, with medical control consulted for a prolonged flight) — never as routine management.',
+              incorrect:'Sustained hyperventilation cuts cerebral blood flow and worsens outcomes in TBI — it is not a routine tool for "reducing swelling." Slow the rate back toward a normo-ventilation EtCO2 of 35.' },
+   smog:'SMOG p.29 — Head Injury/TBI, Evidence of Impending Herniation & "Avoid hypo/hypercapnia through dedicated closely managed ventilation"',
+   vitalEffect:{ correct:{etco2:13, hr:1}, incorrect:{etco2:-6, hr:-6}, timeout:{etco2:-9, hr:-8} } },
+
+ { id:'vd_p3_3', phase:3, category:'NEURO', type:'mcq', modes:['moderate','difficult'], acute:true,
+   prompt:'In-Flight Complication — Worsening Herniation Signs',
+   detail:'Despite hypertonic saline, both pupils are now sluggish and GCS drops further.',
+   easyAlert:'🔔 MONITOR ALERT — Neuro exam worsening despite treatment. Reassess ICP management now.',
+   preEffect:{ hr:-4, sbp:10 },
+   options:[
+     {id:'a', text:'Repeat 3% Hypertonic Saline, or consider Mannitol if SBP remains >110 with no active bleeding'},
+     {id:'b', text:'Do nothing further — one dose of hypertonic saline is the ceiling'},
+     {id:'c', text:'Give Mannitol immediately regardless of blood pressure or bleeding status'},
+     {id:'d', text:'Switch to an aggressive isotonic fluid bolus instead'}],
+   correct:'a',
+   feedback:{ correct:'Correct — refractory elevated ICP calls for repeating treatment. Mannitol is an option when hypertonic saline alone isn\'t enough, but it\'s contraindicated with SBP <110 or any active bleeding — check both before giving it.',
+              incorrect:'Mannitol is contraindicated with SBP <110 or active bleeding, so it can\'t be given blindly — and a single hypertonic saline dose isn\'t a hard ceiling if ICP signs are worsening. Reassess and repeat treatment per guideline.' },
+   smog:'SMOG p.29 Head Injury/TBI + p.133 Mannitol (Contraindications: SBP <110, active bleeding)',
+   vitalEffect:{ correct:{hr:2, sbp:-4}, incorrect:{hr:-4, sbp:6}, timeout:{hr:-6, sbp:8} } },
+
+ { id:'vd_p3_4', phase:3, category:'H', type:'mcq',
+   prompt:'In-Flight — Temperature Trending Down',
+   detail:'Cabin temperature is dropping; the monitor shows the patient\'s temperature trending down.',
+   options:[
+     {id:'a', text:'Apply/continue HPMK, warmed IV fluids, blankets or heat packs; close cabin doors/windows if able'},
+     {id:'b', text:'No action needed — hypothermia isn\'t a concern in flight'},
+     {id:'c', text:'Increase IV fluid rate with room-temperature fluids'},
+     {id:'d', text:'Wait until landing to address it'}],
+   correct:'a',
+   feedback:{ correct:'Correct — altitude drops ~3.5°F per 1,000 ft, worsened by rotor-wash and airspeed. Keep HPMK/warming measures active throughout the flight.',
+              incorrect:'Temperature drops roughly 3.5°F per 1,000 ft of altitude, compounded by rotor-wash — this needs active warming now, not room-temp fluids or a wait-and-see approach.' },
+   smog:'SMOG p.215-216 — Altitude Physiology, Hypothermia',
+   vitalEffect:{ correct:{temp:0.3}, incorrect:{temp:-0.5}, timeout:{temp:-0.6} } },
+
+ { id:'vd_p3_5', phase:3, category:'NEURO', type:'mcq', modes:['difficult'],
+   prompt:'In-Flight Complication — Seizure Activity',
+   detail:'The patient develops brief tonic-clonic movements mid-flight.',
+   options:[
+     {id:'a', text:'This is expected after TBI — no action needed'},
+     {id:'b', text:'Treat per seizure protocol: Lorazepam or Midazolam — note Levetiracetam given earlier was prophylaxis, not treatment for an active seizure'},
+     {id:'c', text:'Restrain firmly and wait it out'},
+     {id:'d', text:'Increase sedation with Ketamine only; skip benzodiazepines'}],
+   correct:'b',
+   feedback:{ correct:'Correct — an active seizure is treated with Lorazepam or Midazolam per the seizure protocol. Levetiracetam given earlier was prophylaxis, not a treatment for an active seizure.',
+              incorrect:'An active seizure needs a benzodiazepine (Lorazepam or Midazolam) per the seizure protocol — it isn\'t expected/benign, physical restraint alone doesn\'t treat it, and earlier Levetiracetam prophylaxis doesn\'t cover a breakthrough seizure.' },
+   smog:'SMOG p.29 — Head Injury/TBI, Notes ("Active seizures: Lorazepam or Midazolam, see SEIZURE PROTOCOL")',
+   vitalEffect:{ correct:{hr:2}, incorrect:{hr:-6, etco2:5}, timeout:{hr:-9, etco2:7} } },
+
+ { id:'vd_p3_6', phase:3, category:'DOC', type:'checklist',
+   prompt:'Approaching the Receiving Facility',
+   detail:'Preparing for hand-off.',
+   options:[
+     {id:'a', text:'Conduct a final serial neurologic and pupil exam'},
+     {id:'b', text:'Check placement of all lines/monitor leads; confirm function'},
+     {id:'c', text:'Ensure wires/tubing have adequate slack and are secured'},
+     {id:'d', text:'Prepare the patient and report for the receiving facility'},
+     {id:'e', text:'Disconnect the monitor early to save time on landing'}],
+   correct:['a','b','c','d'],
+   feedback:{ correct:'Correct — a final neuro/pupil check, line/lead checks, secured wiring, and a prepared report round out the pre-landing responsibilities.',
+              incorrect:'The monitor stays connected until hand-off — disconnecting early breaks continuous monitoring exactly when a fluctuating neuro exam matters most.' },
+   smog:'SMOG p.220 — Post-Op & CC Interfacility Transfer, in-flight (H/I) responsibilities; p.29 continuous monitoring q5-10min',
+   vitalEffect:{ correct:{hr:2}, incorrect:{hr:-3}, timeout:{hr:-4} } },
+];
+
+const VD_T4 = [
+ { id:'vd_p4_1', phase:4, category:'DOC', type:'checklist',
+   prompt:'Deliver Your MIST Report',
+   detail:'Handing off to the receiving neurosurgical team. Select the correct MIST-formatted statements for this patient — Mechanism, Injuries, Signs, Treatment given.',
+   options:[
+     {id:'a', text:'M — HMMWV rollover, unrestrained rear passenger, partial ejection, blunt head trauma'},
+     {id:'b', text:'I — Scalp laceration, anisocoria, GCS 9 and declining, signs of impending herniation'},
+     {id:'c', text:'S — Current vitals, GCS trend, pupil exam, ICP-directed vital targets (SBP, SpO2, EtCO2)'},
+     {id:'d', text:'T — C-collar/spinal motion restriction, head-of-bed elevation, hypertonic saline, TXA, airway secured'},
+     {id:'e', text:'Assumptions about who was driving the vehicle'}],
+   correct:['a','b','c','d'],
+   feedback:{ correct:'Correct — Mechanism, Injuries, Signs, and Treatment given, delivered in that order, is exactly what the receiving neurosurgical team needs.',
+              incorrect:'Stick to MIST — mechanism, injuries, signs, and treatment given. Leave assumptions about the accident out of the clinical hand-off.' },
+   smog:'SMOG p.220/223 — Post-Op & CC Interfacility Transfer, Patient Care Report (MIST format)',
+   vitalEffect:{ correct:{}, incorrect:{}, timeout:{} } },
+
+ { id:'vd_p4_2', phase:4, category:'DOC', type:'mcq',
+   prompt:'Transfer of Care',
+   detail:'You arrive at the receiving facility\'s neuro ICU/ED.',
+   options:[
+     {id:'a', text:'Transfer responsibility of care at the bedside (routine practice)'},
+     {id:'b', text:'Always transfer care on the helipad regardless of the situation'},
+     {id:'c', text:'Delay hand-off report until documentation is fully typed'},
+     {id:'d', text:'Hand off to the first available staff member without a report'}],
+   correct:'a',
+   feedback:{ correct:'Correct — care is routinely transferred at the bedside; helipad transfer is reserved for rare situations like MCIs or pending emergency flights.',
+              incorrect:'Care is routinely transferred at the bedside. Helipad transfer is the exception, not the default, and a verbal report is never skipped or delayed for paperwork.' },
+   smog:'SMOG p.223 — Patient Report and Transfer of Care at the Receiving Hospital',
+   vitalEffect:{ correct:{}, incorrect:{}, timeout:{} } },
+
+ { id:'vd_p4_3', phase:4, category:'DOC', type:'mcq',
+   prompt:'Documentation Under Time Pressure',
+   detail:'Mission tempo is extremely high — you don\'t have time to fully complete the patient care documentation before your next tasking.',
+   options:[
+     {id:'a', text:'Leave documentation incomplete and depart without notice'},
+     {id:'b', text:'Complete and leave documentation with the patient; if unable, forward it IAW local/theater policy'},
+     {id:'c', text:'Discard the documentation — it\'s now the receiving facility\'s responsibility'},
+     {id:'d', text:'Give only a verbal summary — written documentation is optional'}],
+   correct:'b',
+   feedback:{ correct:'Correct — documentation is completed and left with the patient when possible; if mission requirements prevent that, it\'s forwarded per local/theater policy, never dropped.',
+              incorrect:'Documentation is never discarded or left purely verbal. Complete it and leave it with the patient, or forward it per local/theater policy if mission tempo prevents finishing on scene.' },
+   smog:'SMOG p.223 — Patient Report and Transfer of Care at the Receiving Hospital',
+   vitalEffect:{ correct:{}, incorrect:{}, timeout:{} } },
+];
+
+/* ---------------------------------------------------------------------------------------
    SCENARIO REGISTRY
    --------------------------------------------------------------------------------------- */
 const SCENARIOS = {
   redwood6: {
     id:'redwood6', title:'"Redwood 6"', tag:'Trauma · Hemorrhagic Shock',
-    shortDesc:'GSW polytrauma with a blast MOI. Massive hemorrhage, airway loss, tension pneumothorax — a MARCHES-driven trauma continuum from point of injury to hand-off.',
+    shortDesc:'Small FPV drone-dropped munition strike. Massive hemorrhage, airway loss, tension pneumothorax — a MARCHES-driven trauma continuum from point of injury to hand-off.',
     briefing:{ title:'Casualty "Redwood 6"',
-      text:`9-line received for a single casualty: GSW to right thigh with a blast overpressure component (secondary fragmentation to face), point of injury, ambient temp 45°F. Litter teams and a security element are on the ground. Aircraft is inbound. You are the Flight Paramedic/Provider.\n\nYour mission spans the full En Route Care continuum: pick-up, packaging and loading, the in-flight leg, and hand-off at the receiving facility. Once the patient is on the monitor, treat every number and waveform as live.` },
+      text:`9-line received for a single casualty: a small FPV-type drone dropped a munition on a dismounted patrol, detonating roughly 3 meters from the patient — fragmentation wounds to the right thigh with an arterial bleed, facial fragmentation, blast overpressure. Point of injury, ambient temp 45°F. Litter teams and a security element are on the ground; residual small-UAS threat in the area. Aircraft is inbound. You are the Flight Paramedic/Provider.\n\nYour mission spans the full En Route Care continuum: pick-up, packaging and loading, the in-flight leg, and hand-off at the receiving facility. Once the patient is on the monitor, treat every number and waveform as live.` },
+    nineLine:{
+      l1:'Grid NW 384 271', l2:'38.90 MHz / "DUSTOFF 26"', l3:'1 Urgent (A)', l4:'A — None',
+      l5:'1 Litter (L1)', l6:'N — no enemy troops in area; residual small-UAS threat, use caution',
+      l7:'VS-17 panel', l8:'A — US Military', l9:'Open field; small drone debris nearby, possible follow-on strike risk' },
+    mist:{
+      mechanism:'Dismounted patrol; small FPV drone-dropped munition detonated ~3m from patient — blast overpressure + fragmentation.',
+      injuries:'Right thigh fragmentation wound with arterial bleed; facial fragmentation wounds; suspected TBI (GCS 6); suspected right tension pneumothorax.',
+      signs:'HR 134, BP 78/50, SpO2 86% RA, RR 28, GCS 6.',
+      treatment:'Tourniquet applied right thigh (time noted), needle decompression pending, HPMK applied, patient packaged on litter.' },
     initialVitals:{ hr:134, sbp:78, dbp:50, spo2:86, etco2:26, rr:28, temp:35.2 },
     phases:[
       { id:1, name:'Ground Pick-Up',          subtitle:'Tactical Evacuation — Point of Injury', tasks:RW_T1 },
@@ -1042,9 +1356,18 @@ const SCENARIOS = {
   },
   titan4: {
     id:'titan4', title:'"Titan 4"', tag:'Respiratory Failure · ARDS',
-    shortDesc:'Blast lung, day 2, evolving ARDS. An already-intubated "transfer" patient — ventilator management, PEEP/FiO2 titration, and altitude effects on the airway carry this one.',
+    shortDesc:'Loitering-munition strike, day 2, evolving ARDS. An already-intubated "transfer" patient — ventilator management, PEEP/FiO2 titration, and altitude effects on the airway carry this one.',
     briefing:{ title:'Casualty "Titan 4"',
-      text:`Patient received from a Role 2 MTF: blast lung injury, day 2 post-injury, evolving ARDS. Already intubated and ventilated, hemodynamically stable but hypoxic on a high FiO2. Transfer ordered to a Role 3 facility for definitive respiratory support. You are the Flight Paramedic/Provider receiving report and taking the patient onto your transport ventilator.\n\nThis is a "transfer" patient, not a fresh field intubation — your job is to verify, match, and manage an already-established ventilator course through packaging, the in-flight leg, and hand-off. Once the patient is on the monitor, treat every number and waveform as live.` },
+      text:`Patient received from a Role 2 MTF: struck by indirect/loitering-munition fire on a rooftop security position two days ago, blunt/blast thoracic trauma, now blast lung with evolving ARDS. Already intubated and ventilated, hemodynamically stable but hypoxic on a high FiO2. Transfer ordered to a Role 3 facility for definitive respiratory support. You are the Flight Paramedic/Provider receiving report and taking the patient onto your transport ventilator.\n\nThis is a "transfer" patient, not a fresh field intubation — your job is to verify, match, and manage an already-established ventilator course through packaging, the in-flight leg, and hand-off. Once the patient is on the monitor, treat every number and waveform as live.` },
+    nineLine:{
+      l1:'Grid PQ 512 044 (historical — Day 0 point of injury)', l2:'41.55 MHz / "DUSTOFF 31"', l3:'1 Urgent Surgical (B)',
+      l4:'D — Ventilator likely required', l5:'1 Litter', l6:'N — no enemy troops located at time of pickup; shooter unlocated',
+      l7:'Purple smoke', l8:'A — US Military', l9:'Compound rooftop position struck by indirect/loitering-munition fire; structural debris, uneven roof access' },
+    mist:{
+      mechanism:'Struck by indirect/loitering-munition fire while on a rooftop security position 2 days ago; blunt/blast thoracic trauma.',
+      injuries:'Bilateral pulmonary contusions progressing to ARDS; no external hemorrhage; ETT in place since Day 0.',
+      signs:'Current HR 112, BP 104/66, SpO2 91% on FiO2 70%/PEEP 14, Temp 36.6°C, sedated and ventilated.',
+      treatment:'Intubated Day 0, lung-protective ventilation, sedation per orders, now transferring to Role 3 for ARDS management.' },
     initialVitals:{ hr:112, sbp:104, dbp:66, spo2:91, etco2:33, rr:22, temp:36.6 },
     phases:[
       { id:1, name:'Receiving the Patient',   subtitle:'Verifying an Established Ventilator Course', tasks:TI_T1 },
@@ -1058,12 +1381,43 @@ const SCENARIOS = {
     shortDesc:'Non-traumatic casualty at a high-altitude outpost — AMS progressing to HACE, with HAPE risk. Altitude and descent decisions ARE the treatment here.',
     briefing:{ title:'Casualty "Summit 3"',
       text:`9-line received for a single non-trauma casualty at a high-altitude observation post (11,500 ft): headache, nausea, and increasing unsteadiness over the last 6 hours. No history of trauma. Weather is marginal; the aircraft can reach the site but altitude and terrain will shape your en route options. You are the Flight Paramedic/Provider.\n\nThis mission runs the full continuum — pick-up, packaging and loading, the in-flight leg, and hand-off — but the primary threat here is physiological, not traumatic, and your aviation decisions (altitude, descent) are part of the treatment. Once the patient is on the monitor, treat every number and waveform as live.` },
+    nineLine:{
+      l1:'Grid RT 233 610 (11,500 ft OP)', l2:'42.10 MHz / "DUSTOFF 14"', l3:'1 Priority (C) — upgrade to Urgent if mental status worsens',
+      l4:'A — None (O2 onboard)', l5:'1 Litter (ambulatory earlier; now litter due to ataxia)', l6:'N — no enemy troops in area',
+      l7:'VS-17 panel', l8:'A — US Military', l9:'High-altitude observation post; marginal weather, terrain limits approach options' },
+    mist:{
+      mechanism:'Non-traumatic; rapid ascent to 11,500 ft OP with no acclimatization period, symptom onset ~6 hours prior.',
+      injuries:'Acute Mountain Sickness progressing to HACE (ataxia, altered mental status); HAPE risk.',
+      signs:'HR 98, BP 112/70, SpO2 88% RA, Temp 36.1°C, GCS 14 (confused).',
+      treatment:'High-flow O2 started, Dexamethasone 8mg given per unit medic, descent to a lower-elevation OP already initiated on foot prior to pickup.' },
     initialVitals:{ hr:98, sbp:112, dbp:70, spo2:88, etco2:31, rr:20, temp:36.1 },
     phases:[
       { id:1, name:'Focused Primary Exam',    subtitle:'High-Altitude Outpost — Non-Traumatic', tasks:SU_T1 },
       { id:2, name:'Packaging & Loading',     subtitle:'Facility Transfer Checklist',           tasks:SU_T2 },
       { id:3, name:'In-Flight En Route Care', subtitle:'Aviation Phase — Monitor Live',          tasks:SU_T3 },
       { id:4, name:'Hand-off',                subtitle:'Receiving Facility',                    tasks:SU_T4 },
+    ]
+  },
+  vandal5: {
+    id:'vandal5', title:'"Vandal 5"', tag:'Traumatic Brain Injury · Elevated ICP',
+    shortDesc:'HMMWV rollover swerving to avoid road debris — a simple, non-combat mechanism. Cushing\'s Triad, elevated ICP management, and serial neuro checks carry this one.',
+    briefing:{ title:'Casualty "Vandal 5"',
+      text:`Single-vehicle accident: an HMMWV swerved to avoid road debris and rolled onto its side on an improved road shoulder. No enemy contact, no indirect fire — a simple mechanical/driving mishap. One unrestrained rear passenger was partially ejected and struck their head on the door frame. Open scalp laceration, declining mental status, anisocoria developing. Ground element has applied a C-collar and is holding at the scene. Aircraft is inbound. You are the Flight Paramedic/Provider.\n\nYour mission spans the full En Route Care continuum: pick-up, packaging and loading, the in-flight leg, and hand-off at the receiving facility. This casualty's threat is intracranial, not hemorrhagic — every decision you make about ventilation, positioning, and fluids either protects or worsens brain perfusion. Once the patient is on the monitor, treat every number and waveform as live.` },
+    nineLine:{
+      l1:'Grid HG 771 208, MSR Tampa mile marker 42', l2:'39.30 MHz / "DUSTOFF 08"', l3:'1 Urgent (A)',
+      l4:'A — None', l5:'1 Litter', l6:'N — no enemy activity, single-vehicle accident, route currently secure',
+      l7:'VS-17 panel', l8:'A — US Military', l9:'Improved road shoulder, vehicle on its side ~10m off roadway, daylight, no HAZMAT' },
+    mist:{
+      mechanism:'HMMWV rollover swerving to avoid road debris; unrestrained rear passenger, partial ejection, blunt head trauma against door frame.',
+      injuries:'Open scalp laceration; left pupil 6mm and sluggish, right pupil 3mm and reactive (anisocoria); GCS 9 (E2V3M4) and declining; no other major external trauma noted.',
+      signs:'HR 58, BP 156/94, RR 10 irregular, SpO2 95% RA, GCS 9→7.',
+      treatment:'C-collar applied, spinal motion restriction, high-flow O2, head of litter elevated 30 degrees, en route to definitive neurosurgical care.' },
+    initialVitals:{ hr:58, sbp:156, dbp:94, spo2:95, etco2:39, rr:10, temp:36.8 },
+    phases:[
+      { id:1, name:'Ground Pick-Up',          subtitle:'Vehicle Rollover — Point of Injury',    tasks:VD_T1 },
+      { id:2, name:'Packaging & Loading',     subtitle:'Facility Transfer Checklist',           tasks:VD_T2 },
+      { id:3, name:'In-Flight En Route Care', subtitle:'Aviation Phase — Monitor Live',          tasks:VD_T3 },
+      { id:4, name:'Hand-off',                subtitle:'Receiving Facility',                    tasks:VD_T4 },
     ]
   }
 };
@@ -1454,6 +1808,13 @@ function resetTaskState(){
   state.task = { selected:null, checklist:new Set(), submitted:false, outcome:null, hintUsed:false,
                  timeLeft: (diffCfg()&&diffCfg().timer)?diffCfg().timer:0 };
   if(t && t.type==='dynamic-go-hold'){ t._snapshot = Object.assign({}, state.vitals); }
+  // acute complications shift the monitor the moment they arrive, so harder modes must
+  // notice the change on the waveform themselves rather than being told in the prompt text.
+  if(t && t.acute && t.preEffect && state.monitorActive){
+    Object.keys(t.preEffect).forEach(k=>{
+      state.vitalsTarget[k] = clamp(k, (state.vitalsTarget[k]||0) + t.preEffect[k]);
+    });
+  }
 }
 
 /* ---------------------------------------------------------------------------------------
@@ -1546,6 +1907,25 @@ function renderSetup(){
   </div>`;
 }
 
+function nineLineHtml(nl){
+  if(!nl) return '';
+  const rows = [
+    ['1','Location', nl.l1], ['2','Freq/Call', nl.l2], ['3','Precedence', nl.l3],
+    ['4','Equipment', nl.l4], ['5','Patients', nl.l5], ['6','Security', nl.l6],
+    ['7','Marking', nl.l7], ['8','Nationality', nl.l8], ['9','Terrain', nl.l9],
+  ];
+  return `<div class="mil-card"><h4>📻 9-Line MEDEVAC Request</h4>
+    ${rows.map(r=>`<div class="mil-line"><span class="mil-num">${r[0]}.</span><span class="mil-label">${esc(r[1])}</span><span class="mil-val">${esc(r[2])}</span></div>`).join('')}
+  </div>`;
+}
+function mistHtml(m){
+  if(!m) return '';
+  const rows = [['M','Mechanism',m.mechanism],['I','Injuries',m.injuries],['S','Signs',m.signs],['T','Treatment',m.treatment]];
+  return `<div class="mil-card"><h4>🎙️ MIST Report (as given by ground element)</h4>
+    ${rows.map(r=>`<div class="mist-row"><span class="mist-letter">${r[0]}</span><span>${esc(r[2])}</span></div>`).join('')}
+  </div>`;
+}
+
 function renderBriefing(){
   const sc = currentScenario();
   return header() + `
@@ -1554,11 +1934,14 @@ function renderBriefing(){
     <span class="scenario-tag" style="margin-left:6px;">${esc(sc.tag)}</span>
     <h2 style="margin-top:10px;">${esc(sc.briefing.title)}</h2>
     <p style="white-space:pre-line;">${esc(sc.briefing.text)}</p>
+    ${nineLineHtml(sc.nineLine)}
+    ${mistHtml(sc.mist)}
     <div class="row wrap" style="margin-top:14px;">
       <div class="hud-chip">🩺 4 phases: ${sc.phases.map(p=>esc(p.name)).join(' → ')}</div>
       <div class="hud-chip">📟 Live monitor once patient is placed on it</div>
     </div>
-    <button class="btn btn-primary" style="margin-top:16px;" onclick="beginMission()">Begin Mission</button>
+    <p class="small muted" style="margin-top:12px;">A verbal + written MIST report of your own will be required at hand-off.</p>
+    <button class="btn btn-primary" style="margin-top:8px;" onclick="beginMission()">Begin Mission</button>
     <button class="btn btn-ghost" onclick="state.screen='setup';render();">← Change scenario / mode</button>
   </div>`;
 }
@@ -1674,6 +2057,13 @@ function renderFeedback(task){
   <button class="btn btn-primary" style="margin-top:12px;" onclick="nextTask()">${isLast?'Finish Mission →':'Continue →'}</button>`;
 }
 
+function renderMonitorAlert(task){
+  if(!task || !task.acute || !task.easyAlert) return '';
+  if(state.difficulty!=='easy') return ''; // moderate/difficult get no proactive nudge — read the monitor yourself
+  if(state.task.submitted) return '';
+  return `<div class="monitor-alert"><b>⚡ ACUTE CHANGE</b><br>${esc(task.easyAlert)}</div>`;
+}
+
 function renderTimer(){
   const cfg = diffCfg();
   if(!cfg || !cfg.timer || state.task.submitted) return '';
@@ -1699,6 +2089,7 @@ function renderPhase(){
   </div>
   ${renderProgress()}
   ${renderMonitor()}
+  ${renderMonitorAlert(task)}
   <div class="task-card">
     <div class="task-cat">${CATEGORY_NAMES[task.category]||task.category} · ${phase.subtitle}</div>
     <div class="task-prompt">${esc(task.prompt)}</div>
