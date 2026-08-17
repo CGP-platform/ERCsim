@@ -1,0 +1,1772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0b1220">
+<title>ERC-Sim | En Route Care Trainer</title>
+<style>
+:root{
+  --bg:#0b1220; --panel:#121a2b; --panel2:#0f1830; --border:#223047; --border-light:#2a3a56;
+  --text:#e7eefb; --muted:#8fa1bd; --accent:#22d3ee; --accent-dim:#0e7490;
+  --green:#34d399; --amber:#f5a623; --red:#ef4444; --purple:#a78bfa;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;}
+#app{max-width:760px;margin:0 auto;min-height:100vh;padding:14px 14px 40px;}
+h1,h2,h3,h4{margin:0 0 6px;font-weight:700;}
+p{margin:0 0 8px;line-height:1.45;}
+.muted{color:var(--muted);}
+.small{font-size:12.5px;}
+.center{text-align:center;}
+.row{display:flex;gap:10px;}
+.row.wrap{flex-wrap:wrap;}
+.spacer{flex:1;}
+
+/* header */
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:10px 2px 16px;}
+.brand{display:flex;align-items:center;gap:10px;}
+.brand-badge{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--accent),var(--accent-dim));
+  display:flex;align-items:center;justify-content:center;font-weight:800;color:#001018;font-size:15px;flex:none;}
+.brand-name{font-weight:800;font-size:16px;letter-spacing:.2px;}
+.brand-sub{font-size:11px;color:var(--muted);margin-top:-2px;}
+
+/* cards & buttons */
+.card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:12px;}
+.btn{appearance:none;border:1px solid var(--border-light);background:var(--panel2);color:var(--text);
+  padding:13px 16px;border-radius:11px;font-size:15px;font-weight:600;cursor:pointer;text-align:center;
+  min-height:46px;display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;
+  transition:transform .05s ease, background .15s ease, border-color .15s ease;}
+.btn:active{transform:scale(0.98);}
+.btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent-dim));border-color:transparent;color:#001018;}
+.btn-outline{background:transparent;}
+.btn-sm{padding:8px 12px;min-height:36px;font-size:13px;width:auto;}
+.btn-ghost{background:transparent;border-color:transparent;color:var(--muted);}
+.btn[disabled]{opacity:.45;pointer-events:none;}
+.btn-danger{border-color:#7f1d1d;color:#fecaca;}
+
+/* mode select */
+.mode-card{background:var(--panel);border:2px solid var(--border);border-radius:14px;padding:14px 16px;margin-bottom:10px;cursor:pointer;}
+.mode-card.selected{border-color:var(--accent);background:linear-gradient(180deg,rgba(34,211,238,.08),transparent);}
+.mode-title{font-weight:800;font-size:16px;display:flex;align-items:center;gap:8px;}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:10.5px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;}
+.pill-easy{background:rgba(52,211,153,.15);color:var(--green);}
+.pill-moderate{background:rgba(245,166,35,.15);color:var(--amber);}
+.pill-difficult{background:rgba(239,68,68,.15);color:var(--red);}
+
+/* scenario select */
+.scenario-card{background:var(--panel);border:2px solid var(--border);border-radius:14px;padding:14px 16px;margin-bottom:10px;cursor:pointer;}
+.scenario-card.selected{border-color:var(--purple);background:linear-gradient(180deg,rgba(167,139,250,.08),transparent);}
+.scenario-title{font-weight:800;font-size:15.5px;margin-bottom:4px;}
+.scenario-tag{display:inline-block;padding:2px 9px;border-radius:99px;font-size:10px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;background:rgba(167,139,250,.15);color:var(--purple);margin-bottom:7px;}
+.section-label{font-size:12px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);margin:18px 0 8px;}
+.section-label:first-child{margin-top:0;}
+
+/* progress */
+.progress-wrap{margin-bottom:14px;}
+.progress-bar{display:flex;gap:5px;margin-bottom:6px;}
+.progress-seg{flex:1;height:6px;border-radius:99px;background:var(--border);}
+.progress-seg.done{background:var(--accent);}
+.progress-seg.active{background:var(--accent);opacity:.55;}
+.progress-label{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);}
+
+/* HUD */
+.hud{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap;}
+.hud-chip{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:6px 10px;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;}
+.hud-chip b{color:var(--text);}
+.timer-badge{margin-left:auto;font-weight:800;font-size:14px;padding:6px 12px;border-radius:99px;border:1px solid var(--border-light);}
+.timer-badge.warn{color:var(--amber);border-color:var(--amber);}
+.timer-badge.crit{color:var(--red);border-color:var(--red);animation:pulse 1s infinite;}
+
+/* monitor */
+.monitor{background:#00060f;border:1px solid #12233a;border-radius:14px;padding:12px 12px 8px;margin-bottom:14px;position:relative;overflow:hidden;}
+.monitor-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+.monitor-head .tag{font-size:10.5px;letter-spacing:1px;color:#4b6580;text-transform:uppercase;font-weight:700;}
+.alarm-banner{background:rgba(239,68,68,.15);border:1px solid var(--red);color:#fecaca;border-radius:9px;padding:7px 10px;
+  font-size:12.5px;font-weight:700;margin-bottom:8px;display:flex;align-items:center;gap:8px;animation:pulseBg 1.1s infinite;}
+.wave-row{display:flex;align-items:stretch;border-top:1px solid #0e1c30;padding:6px 0;gap:8px;}
+.wave-row:first-of-type{border-top:none;}
+.wave-meta{width:74px;flex:none;display:flex;flex-direction:column;justify-content:center;}
+.wave-name{font-size:10.5px;font-weight:800;letter-spacing:.5px;}
+.wave-num{font-size:22px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums;}
+.wave-unit{font-size:9.5px;color:#5b7593;}
+.wave-canvas-wrap{flex:1;min-width:0;}
+canvas.wave{width:100%;height:52px;display:block;}
+.c-hr{color:var(--green);} .c-spo2{color:var(--accent);} .c-etco2{color:var(--amber);} .c-bp{color:#f0abfc;}
+.mini-vitals{display:flex;gap:10px;padding:8px 2px 2px;flex-wrap:wrap;}
+.mini-vital{font-size:11px;color:#7791ac;}
+.mini-vital b{color:#d7e4f5;font-size:12.5px;}
+.mute-toggle{background:none;border:1px solid #1c3049;color:#7791ac;border-radius:8px;padding:4px 8px;font-size:11px;cursor:pointer;}
+
+/* task card */
+.task-card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:16px;}
+.task-cat{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.6px;color:var(--accent);text-transform:uppercase;margin-bottom:6px;}
+.task-prompt{font-size:17px;font-weight:800;margin-bottom:6px;}
+.task-detail{color:#c3d2e6;font-size:14px;margin-bottom:12px;line-height:1.5;}
+.hint-box{background:rgba(34,211,238,.08);border:1px dashed var(--accent-dim);border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:12.5px;color:#a9e4f2;}
+.option{display:flex;align-items:flex-start;gap:10px;border:1.5px solid var(--border-light);border-radius:11px;
+  padding:11px 13px;margin-bottom:8px;cursor:pointer;background:var(--panel2);font-size:14.5px;}
+.option .letter{width:22px;height:22px;border-radius:6px;border:1.5px solid var(--border-light);flex:none;
+  display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:800;color:var(--muted);margin-top:1px;}
+.option.checkbox .letter{border-radius:5px;}
+.option.selected{border-color:var(--accent);background:rgba(34,211,238,.09);}
+.option.selected .letter{background:var(--accent);color:#001018;border-color:var(--accent);}
+.option.correct{border-color:var(--green);background:rgba(52,211,153,.12);}
+.option.correct .letter{background:var(--green);border-color:var(--green);color:#001a10;}
+.option.incorrect{border-color:var(--red);background:rgba(239,68,68,.1);}
+.option.incorrect .letter{background:var(--red);border-color:var(--red);color:#2b0000;}
+.option.disabled{pointer-events:none;opacity:.85;}
+
+.feedback-box{border-radius:12px;padding:13px 14px;margin-top:10px;font-size:14px;line-height:1.5;}
+.feedback-box.correct{background:rgba(52,211,153,.1);border:1px solid var(--green);}
+.feedback-box.partial{background:rgba(245,166,35,.1);border:1px solid var(--amber);}
+.feedback-box.incorrect{background:rgba(239,68,68,.1);border:1px solid var(--red);}
+.feedback-title{font-weight:800;margin-bottom:4px;font-size:13.5px;}
+.smog-ref{margin-top:8px;font-size:11.5px;color:var(--muted);border-top:1px solid var(--border);padding-top:8px;}
+
+/* debrief */
+.grade-hero{text-align:center;padding:18px 10px 8px;}
+.grade-letter{font-size:56px;font-weight:900;line-height:1;}
+.grade-pct{color:var(--muted);font-size:14px;margin-top:4px;}
+.cat-row{display:flex;align-items:center;gap:10px;margin-bottom:9px;}
+.cat-label{width:88px;flex:none;font-size:12px;color:var(--muted);}
+.cat-track{flex:1;height:9px;background:var(--border);border-radius:99px;overflow:hidden;}
+.cat-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent-dim),var(--accent));}
+.cat-pct{width:38px;text-align:right;font-size:11.5px;color:var(--muted);}
+.review-item{border-left:3px solid var(--red);padding:8px 0 8px 12px;margin-bottom:10px;}
+.review-item.partial{border-color:var(--amber);}
+.footer-note{margin-top:18px;padding-top:14px;border-top:1px solid var(--border);color:#5b7593;font-size:11px;line-height:1.6;}
+
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.35;}}
+@keyframes pulseBg{0%,100%{opacity:1;}50%{opacity:.65;}}
+@media (min-width:520px){
+  .row.mode-row{flex-direction:row;}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+'use strict';
+
+/* =========================================================================================
+   ERC-SIM — En Route Care Trainer
+   Content adapted from the 2026 Special Medical Operations Guide (SMOG), En Route Care chapter.
+   Training use only. Not a substitute for official protocols, medical direction, or clinical judgment.
+   ========================================================================================= */
+
+const DIFFICULTY = {
+  easy:      { label:'Easy',      timer:0,  hints:'shown',  vitalMult:0.55, scoreMult:1.0,
+               desc:'Self-paced. Field-guide hints stay visible. Vitals respond gently. Best for first exposure to ERC flow.' },
+  moderate:  { label:'Moderate',  timer:40, hints:'button', vitalMult:1.0,  scoreMult:1.25,
+               desc:'40 seconds per decision. Hints cost points. Vitals respond realistically. Extra in-flight complication.' },
+  difficult: { label:'Difficult', timer:20, hints:'none',   vitalMult:1.7,  scoreMult:1.6,
+               desc:'20 seconds per decision. No hints. Vitals swing hard on mistakes. Full complication set, strict scoring.' }
+};
+
+const CATEGORY_NAMES = {
+  M:'Massive Hemorrhage', A:'Airway', R:'Respiratory', C:'Circulation', H:'Hypothermia/Environment',
+  ALT:'Altitude / Aviation', DOC:'Documentation & Hand-off', GEN:'Scene / Ops', NEURO:'Neuro / Mental Status'
+};
+
+/* ---------------------------------------------------------------------------------------
+   SCENARIO 1 — "Redwood 6": GSW polytrauma, hemorrhagic shock, intubated, blast MOI
+   Full continuum: Ground Pick-Up -> Packaging/Loading -> In-Flight En Route -> Hand-off
+   --------------------------------------------------------------------------------------- */
+const RW_T1 = [
+ { id:'p1_1', phase:1, category:'M', type:'mcq',
+   prompt:'Massive Hemorrhage',
+   detail:'On approach: spurting bright red blood from the right thigh, soaking through a hasty pressure dressing.',
+   options:[
+     {id:'a', text:'Reinforce the pressure dressing and reassess in 2 minutes'},
+     {id:'b', text:'Apply a tourniquet high and tight above the wound; note the time applied'},
+     {id:'c', text:'Elevate the leg and apply ice'},
+     {id:'d', text:'Move on to airway; the bleeding is not immediately life-threatening'}],
+   correct:'b',
+   feedback:{ correct:'Correct. MARCHES starts with Massive hemorrhage control — a tourniquet high and tight, with time documented, before moving to Airway.',
+              incorrect:'MARCHES starts with Massive hemorrhage control. A spurting arterial bleed needs a tourniquet applied high and tight with the time documented, not a reinforced dressing or a delay.' },
+   smog:'SMOG p.10 — Universal Patient Care, MARCHES: Massive bleeding control',
+   vitalEffect:{ correct:{hr:-3, sbp:2}, incorrect:{hr:8, sbp:-6}, timeout:{hr:10, sbp:-8} } },
+
+ { id:'p1_2', phase:1, category:'A', type:'mcq',
+   prompt:'Airway',
+   detail:'GCS 6 (E1V1M4), snoring respirations, no gag reflex.',
+   options:[
+     {id:'a', text:'Insert a nasopharyngeal airway and reassess in 5 minutes'},
+     {id:'b', text:'Jaw thrust only, then monitor'},
+     {id:'c', text:'Secure a definitive airway (intubate) — GCS <8, no gag reflex'},
+     {id:'d', text:'Delay airway management until airborne'}],
+   correct:'c',
+   feedback:{ correct:'Correct — GCS <8 with an absent gag reflex is an indication for a definitive airway before movement.',
+              incorrect:'GCS <8 with no gag reflex cannot protect the airway. An NPA or jaw thrust alone is not enough — a definitive airway is indicated before transport.' },
+   smog:'SMOG p.10 — MARCHES: Airway; CPG #39 Airway Management in Traumatic Injuries',
+   vitalEffect:{ correct:{spo2:2, etco2:-2}, incorrect:{spo2:-5, etco2:6}, timeout:{spo2:-8, etco2:9} } },
+
+ { id:'p1_3', phase:1, category:'R', type:'mcq',
+   prompt:'Respiratory',
+   detail:'Post-intubation: decreased breath sounds on the right, tracheal deviation to the left, rising peak airway pressures.',
+   options:[
+     {id:'a', text:'Increase FiO2 to 100% and reassess'},
+     {id:'b', text:'Needle decompression of the right chest'},
+     {id:'c', text:'Reposition the ET tube and re-auscultate'},
+     {id:'d', text:'Continue bagging — expected findings after intubation'}],
+   correct:'b',
+   feedback:{ correct:'Correct. Unilateral decreased breath sounds, tracheal deviation, and rising airway pressure are tension pneumothorax until proven otherwise — decompress now.',
+              incorrect:'These findings point to tension pneumothorax. It needs immediate needle decompression, not just more O2 or a tube reposition.' },
+   smog:'SMOG p.10 — MARCHES: Respiratory',
+   vitalEffect:{ correct:{spo2:4, hr:-4}, incorrect:{spo2:-8, hr:12}, timeout:{spo2:-12, hr:16} } },
+
+ { id:'p1_4', phase:1, category:'C', type:'checklist',
+   prompt:'Circulation',
+   detail:'Weak, thready radial pulse. Skin cool and pale. Estimated blood loss is significant.',
+   options:[
+     {id:'a', text:'Establish two large-bore IV or IO access points'},
+     {id:'b', text:'Draw baseline labs / send with patient if available'},
+     {id:'c', text:'Anticipate blood product administration per protocol'},
+     {id:'d', text:'Withhold IV access until the next facility'},
+     {id:'e', text:'High-flow O2 only — defer circulation support'}],
+   correct:['a','b','c'],
+   feedback:{ correct:'Correct. Circulation support after hemorrhage control means IV/IO access x2, readiness for blood products, and baseline labs.',
+              incorrect:'Shock from blood loss needs two IV/IO lines and readiness to give blood products — withholding access or relying on O2 alone will not correct hypovolemic shock.' },
+   smog:'SMOG p.10 — MARCHES: Circulation',
+   vitalEffect:{ correct:{sbp:6, hr:-6}, incorrect:{sbp:-6, hr:8}, timeout:{sbp:-9, hr:10} } },
+
+ { id:'p1_5', phase:1, category:'H', type:'checklist',
+   prompt:'Hypothermia / Eyes / Spinal',
+   detail:'Ambient temp 45°F, patient down 20 minutes. Blast MOI with facial fragmentation wounds.',
+   options:[
+     {id:'a', text:'Apply Hypothermia Prevention & Management Kit (HPMK) / blankets'},
+     {id:'b', text:'Provide eye protection / shield the eyes'},
+     {id:'c', text:'Apply spinal motion restriction given the blast MOI'},
+     {id:'d', text:'Fully expose the patient for an extended field exam'}],
+   correct:['a','b','c'],
+   feedback:{ correct:'Correct — hypothermia prevention, eye protection, and spinal motion restriction for a dangerous MOI round out the MARCHES exam.',
+              incorrect:'Blast MOI, facial injury, and cold ambient temps call for HPMK/warming, eye protection, and spinal motion restriction — not prolonged exposure, which worsens hypothermia risk.' },
+   smog:'SMOG p.10 — MARCHES: Hypothermia, Eyes, Spinal motion restriction',
+   vitalEffect:{ correct:{temp:0.2}, incorrect:{temp:-0.4}, timeout:{temp:-0.5} } },
+
+ { id:'p1_6', phase:1, category:'GEN', type:'checklist',
+   prompt:'Ground Pick-Up — Final Actions',
+   detail:'Litter teams are staged, aircraft is on final approach.',
+   options:[
+     {id:'a', text:'Attempt to gain patient info prior to landing'},
+     {id:'b', text:'Ensure 360° scene security'},
+     {id:'c', text:'Triage all casualties present'},
+     {id:'d', text:'Brief and guide litter teams to the aircraft'},
+     {id:'e', text:'Skip documentation collection to save time'}],
+   correct:['a','b','c','d'],
+   feedback:{ correct:'Correct — these are the standard Ground Pick-Up actions. Documentation should still be collected, never skipped.',
+              incorrect:'Documentation should still be collected during pick-up — skipping it leaves the receiving team without the full picture.' },
+   smog:'SMOG p.11 — Tactical Evacuation, Ground "Pick-Up" Phase',
+   vitalEffect:{ correct:{}, incorrect:{}, timeout:{} } },
+];
+
+const RW_T2 = [
+ { id:'p2_1', phase:2, category:'M', type:'checklist',
+   prompt:'DO NOW — "M" (Hemorrhage/Abdomen)',
+   detail:'Reassessing before load, per the Facility Transfer Checklist.',
+   options:[
+     {id:'a', text:'Check all bandages, splints, dressings, tourniquets for placement / ongoing hemorrhage'},
+     {id:'b', text:'Mark bleeding strikethrough'},
+     {id:'c', text:'Measure abdomen (baseline girth)'},
+     {id:'d', text:'Request orders for type & cross-matched or O-negative blood'},
+     {id:'e', text:'Remove the tourniquet now — bleeding looks controlled'}],
+   correct:['a','b','c','d'],
+   feedback:{ correct:'Correct — this matches the "M" column of the Facility Transfer Checklist. Tourniquet conversion is a physician-directed decision, not routine at packaging.',
+              incorrect:'Tourniquet conversion is physician-directed, not automatic at packaging. The "M" column calls for a bandage/tourniquet check, strikethrough marking, abdominal measurement, and blood product orders.' },
+   smog:'SMOG p.224 — Facility Transfer Checklist, "M" (DO NOW)',
+   vitalEffect:{ correct:{sbp:2}, incorrect:{sbp:-4, hr:5}, timeout:{sbp:-6, hr:7} } },
+
+ { id:'p2_2', phase:2, category:'A', type:'mcq',
+   prompt:'DO NOW — "A" (Airway)',
+   detail:'Patient is intubated from the field.',
+   options:[
+     {id:'a', text:'Reassess & document ETT size/depth/security/cuff pressure; attach ETCO2 monitor'},
+     {id:'b', text:'Assume the field documentation is accurate and move on'},
+     {id:'c', text:'Pull and re-place the ETT for a fresh assessment'},
+     {id:'d', text:'Attach ETCO2 only after departure'}],
+   correct:'a',
+   feedback:{ correct:'Correct — reassess and document the tube, then attach ETCO2 monitoring before flight.',
+              incorrect:'Every tube is reassessed and documented at packaging, with ETCO2 attached before flight — never assumed or deferred.' },
+   smog:'SMOG p.224 — Facility Transfer Checklist, "A" (DO NOW)',
+   vitalEffect:{ correct:{etco2:-1, spo2:1}, incorrect:{etco2:3, spo2:-3}, timeout:{etco2:5, spo2:-5} } },
+
+ { id:'p2_3', phase:2, category:'R', type:'mcq',
+   prompt:'DO NOW — "R" (Respiratory)',
+   detail:'Transport ventilator is being set up.',
+   options:[
+     {id:'a', text:'Set up ventilator, confirm settings, check baseline compliance/resistance with BVM before securing'},
+     {id:'b', text:'Place directly on the ventilator without a BVM check'},
+     {id:'c', text:'Skip auscultation — chest was clear at pick-up'},
+     {id:'d', text:'Defer ventilator setup until airborne'}],
+   correct:'a',
+   feedback:{ correct:'Correct — confirm settings and baseline compliance/resistance with a BVM check before committing the patient to the transport vent.',
+              incorrect:'Ventilator setup, a BVM compliance check, and auscultation all happen before securing the patient on the transport vent — not after wheels-up.' },
+   smog:'SMOG p.224 — "R" (DO NOW); p.15-16 Ventilator Management',
+   vitalEffect:{ correct:{etco2:-1}, incorrect:{etco2:4, spo2:-3}, timeout:{etco2:6, spo2:-5} } },
+
+ { id:'p2_4', phase:2, category:'C', type:'checklist', onComplete:'activateMonitor',
+   prompt:'DO NOW — "C" (Circulation) — Place Patient on Monitor',
+   detail:'Setting up continuous monitoring before load. This step brings the patient onto the cardiac / SpO2 / ETCO2 monitor — the live monitor panel will activate once you submit.',
+   options:[
+     {id:'a', text:'Set up monitor, zero all pressure lines'},
+     {id:'b', text:'Ensure IV access x2 minimum'},
+     {id:'c', text:'Remove air from IV bags and pressurize'},
+     {id:'d', text:'Review CBC / chemistry results if available'},
+     {id:'e', text:'Leave the Foley bag full — measure output later'}],
+   correct:['a','b','c','d'],
+   feedback:{ correct:'Correct — monitor and pressure lines zeroed, IV access x2, IV bags pressurized, labs reviewed. The Foley should be emptied and output documented now, not deferred.',
+              incorrect:'The "C" column calls for the monitor to be set up and zeroed, IV access x2, pressurized IV bags, and a labs review. The Foley bag should be emptied and measured now, not left for later.' },
+   smog:'SMOG p.224 — Facility Transfer Checklist, "C" (DO NOW)',
+   vitalEffect:{ correct:{sbp:3}, incorrect:{sbp:-3}, timeout:{sbp:-5} } },
+
+ { id:'p2_5', phase:2, category:'GEN', type:'checklist',
+   prompt:'TAKE WITH — Equipment Pack',
+   detail:'Final equipment check before wheels-up.',
+   options:[
+     {id:'a', text:'Extra ETT / King LT / i-gel'},
+     {id:'b', text:'Suction (soft-tip) and 10 mL syringe'},
+     {id:'c', text:'BVM'},
+     {id:'d', text:'O2 for transport + backup ventilator'},
+     {id:'e', text:'Needle for decompression'},
+     {id:'f', text:'Vasoactive medications and pressure bags'},
+     {id:'g', text:'Golden Hour Container / warmer / additional blood products'},
+     {id:'h', text:'Patient\'s personal phone charger'}],
+   correct:['a','b','c','d','e','f','g'],
+   feedback:{ correct:'Correct — this is the full "TAKE WITH / IN FLIGHT" equipment set from the checklist.',
+              incorrect:'Review the "TAKE WITH IN FLIGHT" columns — airway backups, suction, BVM, O2/backup vent, decompression needle, vasoactive meds/pressure bags, and the Golden Hour Container/warmer/blood products all go with you.' },
+   smog:'SMOG p.224 — Facility Transfer Checklist, "TAKE WITH IN FLIGHT"',
+   vitalEffect:{ correct:{}, incorrect:{}, timeout:{} } },
+
+ { id:'p2_6', phase:2, category:'DOC', type:'dynamic-go-hold',
+   prompt:'Pre-Transfer GO / HOLD Decision',
+   detail:'Check the live monitor against JTS pre-transfer criteria: HR 50–120/min, SBP >90 mmHg (MAP >60), SpO2 >90–96% on FiO2 <50%, Temp >95°F/35°C. Do NOT transport if HR <50 or >120, SBP <90, temp <35°C, or SpO2 <90% on supplemental O2 unless documented urgent need.',
+   options:[
+     {id:'a', text:'Proceed — values are within acceptable pre-transfer parameters'},
+     {id:'b', text:'Hold — address the out-of-range parameter(s), or document why transfer cannot wait'}],
+   feedback:{ correct:'Correct read of the monitor against the JTS pre-transfer criteria.',
+              incorrect:'Re-check the monitor against JTS pre-transfer criteria: HR 50–120, SBP >90, SpO2 >90–96%, Temp >95°F/35°C. Any one out of range means Hold and mitigate (or document urgent need) before wheels-up.' },
+   smog:'SMOG p.218-219 — Post-Op & CC Interfacility Transfer, Pre-Transfer Patient Status Requirements',
+   vitalEffect:{ correct:{sbp:2, hr:-2}, incorrect:{sbp:-4, hr:6}, timeout:{sbp:-4, hr:6} } },
+];
+
+const RW_T3 = [
+ { id:'p3_1', phase:3, category:'ALT', type:'mcq',
+   prompt:'Altitude Consideration',
+   detail:'En route at 1,500 ft AGL; terrain ahead requires a climb toward 8,000 ft MSL. Patient has a chest tube placed for pneumothorax.',
+   options:[
+     {id:'a', text:'No altitude restriction needed for rotary-wing transport'},
+     {id:'b', text:'Recommend limiting altitude to <5,000 ft MSL when the mission allows'},
+     {id:'c', text:'Require descent to sea level for the rest of the flight'},
+     {id:'d', text:'Ground the aircraft immediately'}],
+   correct:'b',
+   feedback:{ correct:'Correct — altitude should be limited when possible to <5,000 ft MSL for pneumothorax patients; prophylactic chest tubes are recommended above 10,000 ft.',
+              incorrect:'For a pneumothorax patient, recommend limiting altitude to <5,000 ft MSL when the mission allows — full sea-level descent or grounding the aircraft is not required for typical rotary-wing profiles.' },
+   smog:'SMOG p.215-216 — Altitude Physiology and Patient Transfer',
+   vitalEffect:{ correct:{spo2:1}, incorrect:{spo2:-5, etco2:3}, timeout:{spo2:-7, etco2:4} } },
+
+ { id:'p3_2', phase:3, category:'A', type:'mcq', modes:['moderate','difficult'],
+   prompt:'In-Flight Complication — Ventilator Alarm',
+   detail:'Ventilator high-pressure alarm sounds. SpO2 begins to fall. What is your FIRST action?',
+   options:[
+     {id:'a', text:'Increase FiO2 to 100% on the ventilator and wait'},
+     {id:'b', text:'Disconnect the ventilator, bag with BVM + 100% O2, begin the DOPE algorithm'},
+     {id:'c', text:'Sedate the patient further and reassess in 5 minutes'},
+     {id:'d', text:'Contact medical control before taking any action'}],
+   correct:'b',
+   feedback:{ correct:'Correct — disconnect and bag with 100% O2 immediately, then work the DOPE algorithm (Displacement, Obstruction, Pneumothorax, Equipment).',
+              incorrect:'A desaturating, high-pressure-alarming patient needs an immediate disconnect-and-bag with 100% O2 while you run DOPE — not more vent tweaking, more sedation, or a delay to call it in.' },
+   smog:'SMOG p.16 — Ventilator Management, Airway Compromise / Lost Airway In-Flight (DOPE)',
+   vitalEffect:{ correct:{spo2:6, etco2:-4, hr:-4}, incorrect:{spo2:-10, etco2:8, hr:14}, timeout:{spo2:-14, etco2:10, hr:18} } },
+
+ { id:'p3_3', phase:3, category:'M', type:'checklist',
+   prompt:'In-Flight Reassessment — Bleeding',
+   detail:'Reassessment: the right thigh dressing is saturated again.',
+   options:[
+     {id:'a', text:'Reassess tourniquet/dressing and reinforce or convert per orders'},
+     {id:'b', text:'Mark bleeding strikethrough with time'},
+     {id:'c', text:'Administer blood products per standing order if criteria are met'},
+     {id:'d', text:'Ignore it — a tourniquet was already applied at pick-up'}],
+   correct:['a','b','c'],
+   feedback:{ correct:'Correct — in-flight bleeding is reassessed the same way: check/reinforce, mark strikethrough, and give blood products per the standing order if indicated.',
+              incorrect:'Recurrent bleeding in flight still gets reassessed, marked with a strikethrough, and treated per the standing blood product order — never ignored.' },
+   smog:'SMOG p.224 — Facility Transfer Checklist, "M" (IN FLIGHT)',
+   vitalEffect:{ correct:{sbp:5, hr:-4}, incorrect:{sbp:-8, hr:10}, timeout:{sbp:-10, hr:13} } },
+
+ { id:'p3_4', phase:3, category:'H', type:'mcq',
+   prompt:'In-Flight — Temperature Trending Down',
+   detail:'Cabin temperature is dropping; the monitor shows the patient\'s temperature trending down.',
+   options:[
+     {id:'a', text:'Apply/continue HPMK, warmed IV fluids, blankets or heat packs; close cabin doors/windows if able'},
+     {id:'b', text:'No action needed — hypothermia isn\'t a concern in flight'},
+     {id:'c', text:'Increase IV fluid rate with room-temperature fluids'},
+     {id:'d', text:'Wait until landing to address it'}],
+   correct:'a',
+   feedback:{ correct:'Correct — altitude drops ~3.5°F per 1,000 ft, worsened by rotor-wash and airspeed. Keep HPMK/warming measures active throughout the flight.',
+              incorrect:'Temperature drops roughly 3.5°F per 1,000 ft of altitude, compounded by rotor-wash — this needs active warming now, not room-temp fluids or a wait-and-see approach.' },
+   smog:'SMOG p.215-216 — Altitude Physiology, Hypothermia',
+   vitalEffect:{ correct:{temp:0.3}, incorrect:{temp:-0.5}, timeout:{temp:-0.6} } },
+
+ { id:'p3_5', phase:3, category:'ALT', type:'mcq', modes:['difficult'],
+   prompt:'In-Flight Complication — Dysbarism',
+   detail:'During a rapid descent for evasive maneuvers, the patient reports sudden ear pain.',
+   options:[
+     {id:'a', text:'Reassure the patient; it will resolve on landing'},
+     {id:'b', text:'Assist a Valsalva maneuver; if severe, ask the aircrew to hold altitude or slow the descent'},
+     {id:'c', text:'Administer high-dose sedation to mask the pain'},
+     {id:'d', text:'No action needed — DCS is unlikely at rotary-wing altitudes'}],
+   correct:'b',
+   feedback:{ correct:'Correct — dysbarism from ear/sinus gas expansion is managed with a Valsalva maneuver; if severe, hold altitude or slow the rate of change.',
+              incorrect:'Ear pain on descent is typically dysbarism — assist a Valsalva maneuver and, if severe, ask the aircrew to hold altitude or slow the descent, rather than masking it with sedation or ignoring it.' },
+   smog:'SMOG p.216 — Altitude Physiology, Dysbarism',
+   vitalEffect:{ correct:{hr:-2}, incorrect:{hr:6}, timeout:{hr:8} } },
+
+ { id:'p3_6', phase:3, category:'DOC', type:'checklist',
+   prompt:'Approaching the Receiving Facility',
+   detail:'Preparing for hand-off.',
+   options:[
+     {id:'a', text:'Conduct serial neurologic and sedation assessment'},
+     {id:'b', text:'Check placement of all tubes, lines, and drains; confirm function'},
+     {id:'c', text:'Ensure wires/tubing have adequate slack and are secured'},
+     {id:'d', text:'Prepare the patient and report for the receiving facility'},
+     {id:'e', text:'Disconnect the monitor early to save time on landing'}],
+   correct:['a','b','c','d'],
+   feedback:{ correct:'Correct — serial reassessment, tube/line checks, secured wiring, and a prepared report round out the pre-landing responsibilities.',
+              incorrect:'The monitor stays connected until hand-off — disconnecting early breaks continuous monitoring exactly when it matters most.' },
+   smog:'SMOG p.220 — Post-Op & CC Interfacility Transfer, in-flight (H/I) responsibilities',
+   vitalEffect:{ correct:{sbp:2,hr:-2}, incorrect:{sbp:-3,hr:4}, timeout:{sbp:-4,hr:5} } },
+];
+
+const RW_T4 = [
+ { id:'p4_1', phase:4, category:'DOC', type:'checklist',
+   prompt:'Building the Hand-off Report',
+   detail:'Preparing your verbal and written report for the receiving team.',
+   options:[
+     {id:'a', text:'Administrative data'},
+     {id:'b', text:'Most current laboratory data'},
+     {id:'c', text:'Mechanism of Injury (MOI)'},
+     {id:'d', text:'Diagnosis'},
+     {id:'e', text:'Procedures performed'},
+     {id:'f', text:'Personal opinions about the sending facility\'s care'}],
+   correct:['a','b','c','d','e'],
+   feedback:{ correct:'Correct — administrative data, labs, MOI, diagnosis, and procedures make up the required hand-off report.',
+              incorrect:'The hand-off report is factual: administrative data, labs, MOI, diagnosis, and procedures — leave opinions about other facilities out of it.' },
+   smog:'SMOG p.220/223 — Post-Op & CC Interfacility Transfer, Patient Care Report',
+   vitalEffect:{ correct:{}, incorrect:{}, timeout:{} } },
+
+ { id:'p4_2', phase:4, category:'DOC', type:'mcq',
+   prompt:'Transfer of Care',
+   detail:'You arrive at the receiving facility\'s Emergency Department.',
+   options:[
+     {id:'a', text:'Transfer responsibility of care at the bedside in the receiving ED (routine practice)'},
+     {id:'b', text:'Always transfer care on the helipad regardless of the situation'},
+     {id:'c', text:'Delay hand-off report until documentation is fully typed'},
+     {id:'d', text:'Hand off to the first available staff member without a report'}],
+   correct:'a',
+   feedback:{ correct:'Correct — care is routinely transferred at the receiving ED bedside; helipad transfer is reserved for rare situations like MCIs or pending emergency flights.',
+              incorrect:'Care is routinely transferred at the bedside in the receiving ED. Helipad transfer is the exception, not the default, and a verbal report is never skipped or delayed for paperwork.' },
+   smog:'SMOG p.223 — Patient Report and Transfer of Care at the Receiving Hospital',
+   vitalEffect:{ correct:{}, incorrect:{}, timeout:{} } },
+
+ { id:'p4_3', phase:4, category:'DOC', type:'mcq',
+   prompt:'Documentation Under Time Pressure',
+   detail:'Mission tempo is extremely high — you don\'t have time to fully complete the patient care documentation before your next tasking.',
+   options:[
+     {id:'a', text:'Leave documentation incomplete and depart without notice'},
+     {id:'b', text:'Complete and leave documentation with the patient; if unable, forward it IAW local/theater policy'},
+     {id:'c', text:'Discard the documentation — it\'s now the receiving facility\'s responsibility'},
+     {id:'d', text:'Give only a verbal summary — written documentation is optional'}],
+   correct:'b',
+   feedback:{ correct:'Correct — documentation is completed and left with the patient when possible; if mission requirements prevent that, it\'s forwarded per local/theater policy, never dropped.',
+              incorrect:'Documentation is never discarded or left purely verbal. Complete it and leave it with the patient, or forward it per local/theater policy if mission tempo prevents finishing on scene.' },
+   smog:'SMOG p.223 — Patient Report and Transfer of Care at the Receiving Hospital',
+   vitalEffect:{ correct:{}, incorrect:{}, timeout:{} } },
+];
+
+/* ---------------------------------------------------------------------------------------
+   SCENARIO 2 — "Titan 4": Blast lung / evolving ARDS, already intubated "transfer" patient
+   Leans on ventilator management, PEEP/FiO2 titration, and altitude effects on the airway.
+   --------------------------------------------------------------------------------------- */
+const TI_T1 = [
+ { id:'ti_p1_1', phase:1, category:'A', type:'mcq',
+   prompt:'Airway Verification',
+   detail:'Sending team\'s report: ETT at 22cm at the teeth, cuff pressure last checked 4 hours ago.',
+   options:[
+     {id:'a', text:'Trust the report and skip rechecking'},
+     {id:'b', text:'Reassess ETT depth/security and check cuff pressure with a manometer now'},
+     {id:'c', text:'Extubate and reintubate for a clean baseline'},
+     {id:'d', text:'Wait until airborne to check'}],
+   correct:'b',
+   feedback:{ correct:'Correct — every tube gets reassessed and documented at receipt, cuff pressure included, regardless of the sending report.',
+              incorrect:'Every tube is reassessed and documented when you take over care — including cuff pressure — not assumed from the last report or deferred until airborne.' },
+   smog:'SMOG p.224 — Facility Transfer Checklist, "A" (DO NOW)',
+   vitalEffect:{ correct:{spo2:1}, incorrect:{spo2:-3,etco2:2}, timeout:{spo2:-5,etco2:4} } },
+
+ { id:'ti_p1_2', phase:1, category:'R', type:'mcq',
+   prompt:'Ventilator Mode — "Transfer" Patient',
+   detail:'Patient is already on a ventilator with existing settings: AC mode, RR 22, PEEP 14, FiO2 70%.',
+   options:[
+     {id:'a', text:'Match / maintain the existing settings initially, per the "Transfer" procedure'},
+     {id:'b', text:'Reset to default "newly placed" settings (Rate 14, Vt 6cc/kg, PEEP 5, FiO2 100%)'},
+     {id:'c', text:'Immediately wean FiO2 to 21%'},
+     {id:'d', text:'Switch to pressure control regardless of the current mode'}],
+   correct:'a',
+   feedback:{ correct:'Correct — a "Transfer" patient already on a ventilator has settings matched and maintained from the sending MTF initially, not reset to "newly placed" defaults.',
+              incorrect:'This is a "Transfer" patient, not a fresh field intubation. Match and maintain the sending facility\'s settings initially — resetting to default "newly placed" values or changing modes abruptly risks destabilizing gas exchange.' },
+   smog:'SMOG p.15 — Ventilator Management, "If Patient is a Transfer and Already on Ventilator Settings"',
+   vitalEffect:{ correct:{etco2:-1, spo2:1}, incorrect:{spo2:-4, etco2:3}, timeout:{spo2:-6, etco2:5} } },
+
+ { id:'ti_p1_3', phase:1, category:'R', type:'mcq',
+   prompt:'Oxygenation Goal Recognition',
+   detail:'Current SpO2 91% on FiO2 70%; working diagnosis is ARDS.',
+   options:[
+     {id:'a', text:'Target SpO2 90–96%, same as any patient'},
+     {id:'b', text:'Target SpO2 88–95% (the ARDS-adjusted oxygenation goal); avoid unnecessarily high FiO2'},
+     {id:'c', text:'Push FiO2 to 100% to maximize SpO2'},
+     {id:'d', text:'Oxygenation goals don\'t apply to ventilated patients'}],
+   correct:'b',
+   feedback:{ correct:'Correct — ARDS oxygenation goals run lower than normal (PaO2 55–80 mmHg or SpO2 88–95%). Chasing a higher number with more FiO2 adds risk without added benefit.',
+              incorrect:'ARDS has its own oxygenation goal, lower than the normal target: PaO2 55–80 mmHg or SpO2 88–95%. Maxing FiO2 to chase a higher number adds oxygen toxicity risk without added benefit.' },
+   smog:'SMOG p.16 — Ventilator Management, Oxygenation Goals',
+   vitalEffect:{ correct:{spo2:1}, incorrect:{spo2:-2}, timeout:{spo2:-3} } },
+
+ { id:'ti_p1_4', phase:1, category:'C', type:'checklist',
+   prompt:'Circulation Quick-Check',
+   detail:'Reviewing hemodynamics prior to load: HR 104, MAP 68, no vasopressors currently running.',
+   options:[
+     {id:'a', text:'Confirm at least one reliable IV or central access'},
+     {id:'b', text:'Review the most recent labs / ABG'},
+     {id:'c', text:'Reconcile sedation/analgesia orders'},
+     {id:'d', text:'Skip circulation check — patient isn\'t actively bleeding'}],
+   correct:['a','b','c'],
+   feedback:{ correct:'Correct — reliable access, current labs, and reconciled sedation orders are part of every hand-off review, hemorrhage or not.',
+              incorrect:'Circulation gets reviewed on every receiving patient, not just active bleeds — confirm access, pull recent labs, and reconcile sedation/analgesia orders before you take over care.' },
+   smog:'SMOG p.220 — Post-Op & CC Interfacility Transfer, Provider Responsibilities Prior to Transfer',
+   vitalEffect:{ correct:{hr:-2}, incorrect:{hr:4}, timeout:{hr:6} } },
+
+ { id:'ti_p1_5', phase:1, category:'GEN', type:'checklist',
+   prompt:'Receiving Report Checklist',
+   detail:'Taking report from the sending Role 2 team.',
+   options:[
+     {id:'a', text:'Obtain a complete report from the transferring team'},
+     {id:'b', text:'Collect labs, imaging, and prior documentation for transport'},
+     {id:'c', text:'Reconcile medications; verify allergies and patient weight'},
+     {id:'d', text:'Skip personal effects — not needed for a medical transfer'}],
+   correct:['a','b','c'],
+   feedback:{ correct:'Correct — full report, documentation/imaging, and medication reconciliation (allergies, weight) are required before you take the patient.',
+              incorrect:'A complete report, supporting documentation, and medication reconciliation (including allergies and weight) are required before transfer — personal effects still get secured too.' },
+   smog:'SMOG p.220 — Post-Op & CC Interfacility Transfer, Role 2/3 Provider Responsibilities',
+   vitalEffect:{ correct:{}, incorrect:{}, timeout:{} } },
+];
+
+const TI_T2 = [
+ { id:'ti_p2_1', phase:2, category:'A', type:'mcq',
+   prompt:'DO NOW — "A" (Airway)',
+   detail:'Preparing to secure the patient to the transport ventilator.',
+   options:[
+     {id:'a', text:'Reassess & document ETT size/depth/security/cuff pressure; confirm ETCO2 monitoring'},
+     {id:'b', text:'Assume the last check is still valid'},
+     {id:'c', text:'Defer the ETCO2 check until in flight'},
+     {id:'d', text:'Loosen the tube tape to "let the tissue breathe"'}],
+   correct:'a',
+   feedback:{ correct:'Correct — reassess and document the tube and confirm continuous ETCO2 before securing for transport.',
+              incorrect:'The tube gets reassessed, documented, and confirmed on continuous ETCO2 before securing for transport — never assumed or deferred.' },
+   smog:'SMOG p.224 — Facility Transfer Checklist, "A" (DO NOW)',
+   vitalEffect:{ correct:{etco2:-1}, incorrect:{etco2:3,spo2:-2}, timeout:{etco2:5,spo2:-4} } },
+
+ { id:'ti_p2_2', phase:2, category:'R', type:'mcq',
+   prompt:'Plateau Pressure Check',
+   detail:'Before securing to the transport vent: plateau pressure reads 32 cmH2O.',
+   options:[
+     {id:'a', text:'Proceed — plateau pressure doesn\'t matter for transport'},
+     {id:'b', text:'Note it as elevated (goal ≤30 cmH2O); reassess compliance and adjust Vt/PEEP per orders before departure'},
+     {id:'c', text:'Immediately extubate'},
+     {id:'d', text:'Ignore it — deal with it in flight'}],
+   correct:'b',
+   feedback:{ correct:'Correct — plateau pressure goal is ≤30 cmH2O. An elevated reading gets addressed on the ground, not carried into flight and ignored.',
+              incorrect:'Plateau pressure goal is ≤30 cmH2O. A 32 cmH2O reading needs to be addressed — reassess compliance and adjust settings per orders — before wheels-up, not ignored or fixed with extubation.' },
+   smog:'SMOG p.16 — Ventilator Management, Plateau Pressure Goal',
+   vitalEffect:{ correct:{etco2:-1}, incorrect:{etco2:3,spo2:-3}, timeout:{etco2:5,spo2:-5} } },
+
+ { id:'ti_p2_3', phase:2, category:'C', type:'checklist', onComplete:'activateMonitor',
+   prompt:'Place Patient on Monitor',
+   detail:'Setting up continuous monitoring before load. This step brings the patient onto the cardiac / SpO2 / ETCO2 monitor — the live monitor panel will activate once you submit.',
+   options:[
+     {id:'a', text:'Set up monitor, zero all pressure lines'},
+     {id:'b', text:'Confirm IV access is secure and patent'},
+     {id:'c', text:'Sync ventilator alarms to current baseline settings'},
+     {id:'d', text:'Review most recent ABG results'},
+     {id:'e', text:'Leave alarm limits at factory defaults regardless of the patient'}],
+   correct:['a','b','c','d'],
+   feedback:{ correct:'Correct — monitor zeroed, IV confirmed, vent alarms synced to the patient\'s actual baseline, and a current ABG reviewed. Factory-default alarm limits ignore the patient in front of you.',
+              incorrect:'Alarm limits should be set to the patient\'s baseline, not left at factory defaults — along with a zeroed monitor, confirmed IV access, and a current ABG review.' },
+   smog:'SMOG p.224 — Facility Transfer Checklist, "C" (DO NOW); p.16 Ventilator Management Alarm Settings',
+   vitalEffect:{ correct:{spo2:2}, incorrect:{spo2:-2}, timeout:{spo2:-4} } },
+
+ { id:'ti_p2_4', phase:2, category:'GEN', type:'checklist',
+   prompt:'TAKE WITH — Equipment Pack',
+   detail:'Final equipment check before wheels-up.',
+   options:[
+     {id:'a', text:'Backup transport ventilator'},
+     {id:'b', text:'Extra ETT / King LT / i-gel and BVM'},
+     {id:'c', text:'O2 for transport (duration calculated for the flight)'},
+     {id:'d', text:'Suction'},
+     {id:'e', text:'Manometer for cuff-pressure checks'},
+     {id:'f', text:'Patient\'s personal laptop'}],
+   correct:['a','b','c','d','e'],
+   feedback:{ correct:'Correct — backup vent, airway backups/BVM, sufficient transport O2, suction, and a manometer round out the equipment pack for a ventilated transfer.',
+              incorrect:'A ventilated transfer needs a backup vent, airway backups/BVM, O2 with duration calculated for the flight, suction, and a manometer for cuff checks — not personal items.' },
+   smog:'SMOG p.224 — Facility Transfer Checklist, "TAKE WITH IN FLIGHT"; p.234 Oxygen Cylinder Life',
+   vitalEffect:{ correct:{}, incorrect:{}, timeout:{} } },
+
+ { id:'ti_p2_5', phase:2, category:'DOC', type:'dynamic-go-hold',
+   prompt:'Pre-Transfer GO / HOLD Decision',
+   detail:'Check the live monitor against JTS pre-transfer criteria: HR 50–120/min, SBP >90 mmHg (MAP >60), SpO2 >90–96% on FiO2 <50%, Temp >95°F/35°C. Do NOT transport if HR <50 or >120, SBP <90, temp <35°C, or SpO2 <90% on supplemental O2 unless documented urgent need.',
+   options:[
+     {id:'a', text:'Proceed — values are within acceptable pre-transfer parameters'},
+     {id:'b', text:'Hold — address the out-of-range parameter(s), or document why transfer cannot wait'}],
+   feedback:{ correct:'Correct read of the monitor against the JTS pre-transfer criteria.',
+              incorrect:'Re-check the monitor against JTS pre-transfer criteria: HR 50–120, SBP >90, SpO2 >90–96%, Temp >95°F/35°C. Any one out of range means Hold and mitigate (or document urgent need) before wheels-up.' },
+   smog:'SMOG p.218-219 — Post-Op & CC Interfacility Transfer, Pre-Transfer Patient Status Requirements',
+   vitalEffect:{ correct:{sbp:2, hr:-2}, incorrect:{sbp:-4, hr:6}, timeout:{sbp:-4, hr:6} } },
+];
+
+const TI_T3 = [
+ { id:'ti_p3_1', phase:3, category:'ALT', type:'mcq',
+   prompt:'Altitude Consideration',
+   detail:'Terrain requires a climb toward 9,000 ft MSL. This patient carries an elevated risk of occult barotrauma from ARDS and high PEEP.',
+   options:[
+     {id:'a', text:'No altitude restriction needed for rotary-wing transport'},
+     {id:'b', text:'Recommend limiting altitude to <5,000 ft MSL when the mission allows'},
+     {id:'c', text:'Require descent to sea level for the rest of the flight'},
+     {id:'d', text:'Ground the aircraft immediately'}],
+   correct:'b',
+   feedback:{ correct:'Correct — altitude should be limited when possible to <5,000 ft MSL, with prophylactic chest tube consideration above 10,000 ft for patients at elevated barotrauma risk.',
+              incorrect:'For a patient at elevated barotrauma risk, recommend limiting altitude to <5,000 ft MSL when the mission allows — sea-level descent or grounding the aircraft isn\'t required for a typical rotary-wing profile.' },
+   smog:'SMOG p.215-216 — Altitude Physiology and Patient Transfer',
+   vitalEffect:{ correct:{spo2:1}, incorrect:{spo2:-5, etco2:3}, timeout:{spo2:-7, etco2:4} } },
+
+ { id:'ti_p3_2', phase:3, category:'R', type:'mcq',
+   prompt:'In-Flight PEEP/FiO2 Titration',
+   detail:'SpO2 has drifted to 86% on the current FiO2 70% / PEEP 14.',
+   options:[
+     {id:'a', text:'Increase FiO2 alone to 100% and leave PEEP unchanged'},
+     {id:'b', text:'Increase PEEP and FiO2 together per the titration table, reassessing every 5–10 minutes'},
+     {id:'c', text:'Decrease PEEP to reduce barotrauma risk, ignore the SpO2 drop'},
+     {id:'d', text:'Do nothing — ARDS patients are expected to desaturate'}],
+   correct:'b',
+   feedback:{ correct:'Correct — the ARDSNet PEEP/FiO2 titration table moves both together to reach the SpO2 92–96% goal, reassessing every 5–10 minutes. Watch for hypotension if MAP <70/SBP <90 — higher PEEP can drop venous return.',
+              incorrect:'PEEP and FiO2 are titrated together per the ARDSNet table, not FiO2 alone — and a falling SpO2 in ARDS is not something to ignore or treat by lowering PEEP.' },
+   smog:'SMOG p.16 — Ventilator Management, Lower/Higher PEEP-FiO2 Titration Table (ARDSNet ARMA)',
+   vitalEffect:{ correct:{spo2:6}, incorrect:{spo2:-8, hr:6}, timeout:{spo2:-11, hr:9} } },
+
+ { id:'ti_p3_3', phase:3, category:'A', type:'mcq', modes:['moderate','difficult'],
+   prompt:'In-Flight Complication — Ventilator Alarm',
+   detail:'High-pressure alarm sounds mid-flight. SpO2 begins to fall rapidly.',
+   options:[
+     {id:'a', text:'Increase FiO2 to 100% on the ventilator and wait'},
+     {id:'b', text:'Disconnect the ventilator, bag with BVM + 100% O2, begin the DOPE algorithm'},
+     {id:'c', text:'Sedate the patient further and reassess in 5 minutes'},
+     {id:'d', text:'Contact medical control before taking any action'}],
+   correct:'b',
+   feedback:{ correct:'Correct — disconnect and bag with 100% O2 immediately, then work the DOPE algorithm (Displacement, Obstruction, Pneumothorax, Equipment).',
+              incorrect:'A desaturating, high-pressure-alarming patient needs an immediate disconnect-and-bag with 100% O2 while you run DOPE — not more vent tweaking, more sedation, or a delay to call it in.' },
+   smog:'SMOG p.16 — Ventilator Management, Airway Compromise / Lost Airway In-Flight (DOPE)',
+   vitalEffect:{ correct:{spo2:6, etco2:-4, hr:-4}, incorrect:{spo2:-10, etco2:8, hr:14}, timeout:{spo2:-14, etco2:10, hr:18} } },
+
+ { id:'ti_p3_4', phase:3, category:'R', type:'mcq', modes:['moderate','difficult'],
+   prompt:'In-Flight Complication — Cuff Leak at Altitude',
+   detail:'Climbing through 6,000 ft: an audible leak develops around the ETT and exhaled tidal volumes are falling.',
+   options:[
+     {id:'a', text:'Ignore it — common at altitude'},
+     {id:'b', text:'Check ETT cuff pressure with a manometer (target 20–30 cmH2O) and adjust as needed'},
+     {id:'c', text:'Add saline to the cuff to compensate'},
+     {id:'d', text:'Pull the tube and reintubate immediately'}],
+   correct:'b',
+   feedback:{ correct:'Correct — gas expansion at altitude affects air-filled cuffs. Check cuff pressure with a manometer and adjust toward the 20–30 cmH2O target.',
+              incorrect:'Cuff pressure drifts with altitude due to gas expansion — check it with a manometer and adjust toward 20–30 cmH2O. Routine saline filling is no longer recommended, and this isn\'t an automatic reintubation.' },
+   smog:'SMOG p.215-216 — Altitude Physiology, Gas-Filled Equipment (ETT Cuffs)',
+   vitalEffect:{ correct:{etco2:-1}, incorrect:{etco2:4,spo2:-4}, timeout:{etco2:6,spo2:-6} } },
+
+ { id:'ti_p3_5', phase:3, category:'H', type:'mcq',
+   prompt:'In-Flight — Temperature Trending Down',
+   detail:'Cabin temperature is dropping; the monitor shows the patient\'s temperature trending down.',
+   options:[
+     {id:'a', text:'Apply/continue HPMK, warmed IV fluids, blankets or heat packs; close cabin doors/windows if able'},
+     {id:'b', text:'No action needed — hypothermia isn\'t a concern in flight'},
+     {id:'c', text:'Increase IV fluid rate with room-temperature fluids'},
+     {id:'d', text:'Wait until landing to address it'}],
+   correct:'a',
+   feedback:{ correct:'Correct — altitude drops ~3.5°F per 1,000 ft, worsened by rotor-wash and airspeed. Keep HPMK/warming measures active throughout the flight.',
+              incorrect:'Temperature drops roughly 3.5°F per 1,000 ft of altitude, compounded by rotor-wash — this needs active warming now, not room-temp fluids or a wait-and-see approach.' },
+   smog:'SMOG p.215-216 — Altitude Physiology, Hypothermia',
+   vitalEffect:{ correct:{temp:0.3}, incorrect:{temp:-0.5}, timeout:{temp:-0.6} } },
+
+ { id:'ti_p3_6', phase:3, category:'DOC', type:'checklist',
+   prompt:'Approaching the Receiving Facility',
+   detail:'Preparing for hand-off.',
+   options:[
+     {id:'a', text:'Conduct serial neurologic and sedation assessment'},
+     {id:'b', text:'Check placement of all tubes, lines, and drains; confirm function'},
+     {id:'c', text:'Ensure wires/tubing have adequate slack and are secured'},
+     {id:'d', text:'Prepare the patient and report for the receiving facility'},
+     {id:'e', text:'Disconnect the monitor early to save time on landing'}],
+   correct:['a','b','c','d'],
+   feedback:{ correct:'Correct — serial reassessment, tube/line checks, secured wiring, and a prepared report round out the pre-landing responsibilities.',
+              incorrect:'The monitor stays connected until hand-off — disconnecting early breaks continuous monitoring exactly when it matters most.' },
+   smog:'SMOG p.220 — Post-Op & CC Interfacility Transfer, in-flight (H/I) responsibilities',
+   vitalEffect:{ correct:{sbp:2,hr:-2}, incorrect:{sbp:-3,hr:4}, timeout:{sbp:-4,hr:5} } },
+];
+
+const TI_T4 = [
+ { id:'ti_p4_1', phase:4, category:'DOC', type:'checklist',
+   prompt:'Building the Hand-off Report',
+   detail:'Preparing your verbal and written report, including ventilator settings, for the receiving team.',
+   options:[
+     {id:'a', text:'Administrative data'},
+     {id:'b', text:'Most current labs / ABG data'},
+     {id:'c', text:'Mechanism of injury / clinical course'},
+     {id:'d', text:'Diagnosis and current ventilator settings'},
+     {id:'e', text:'Procedures performed'},
+     {id:'f', text:'Personal opinions about the sending facility\'s care'}],
+   correct:['a','b','c','d','e'],
+   feedback:{ correct:'Correct — administrative data, labs/ABG, clinical course, diagnosis with current vent settings, and procedures make up the required hand-off report.',
+              incorrect:'The hand-off report is factual: administrative data, labs/ABG, clinical course, diagnosis with current vent settings, and procedures — leave opinions about other facilities out of it.' },
+   smog:'SMOG p.220/223 — Post-Op & CC Interfacility Transfer, Patient Care Report',
+   vitalEffect:{ correct:{}, incorrect:{}, timeout:{} } },
+
+ { id:'ti_p4_2', phase:4, category:'DOC', type:'mcq',
+   prompt:'Transfer of Care',
+   detail:'You arrive at the receiving facility\'s ICU/ED.',
+   options:[
+     {id:'a', text:'Transfer responsibility of care at the bedside (routine practice)'},
+     {id:'b', text:'Always transfer care on the helipad regardless of the situation'},
+     {id:'c', text:'Delay hand-off report until documentation is fully typed'},
+     {id:'d', text:'Hand off to the first available staff member without a report'}],
+   correct:'a',
+   feedback:{ correct:'Correct — care is routinely transferred at the bedside; helipad transfer is reserved for rare situations like MCIs or pending emergency flights.',
+              incorrect:'Care is routinely transferred at the bedside. Helipad transfer is the exception, not the default, and a verbal report is never skipped or delayed for paperwork.' },
+   smog:'SMOG p.223 — Patient Report and Transfer of Care at the Receiving Hospital',
+   vitalEffect:{ correct:{}, incorrect:{}, timeout:{} } },
+
+ { id:'ti_p4_3', phase:4, category:'DOC', type:'mcq',
+   prompt:'Documentation Under Time Pressure',
+   detail:'Mission tempo is extremely high — you don\'t have time to fully complete the patient care documentation before your next tasking.',
+   options:[
+     {id:'a', text:'Leave documentation incomplete and depart without notice'},
+     {id:'b', text:'Complete and leave documentation with the patient; if unable, forward it IAW local/theater policy'},
+     {id:'c', text:'Discard the documentation — it\'s now the receiving facility\'s responsibility'},
+     {id:'d', text:'Give only a verbal summary — written documentation is optional'}],
+   correct:'b',
+   feedback:{ correct:'Correct — documentation is completed and left with the patient when possible; if mission requirements prevent that, it\'s forwarded per local/theater policy, never dropped.',
+              incorrect:'Documentation is never discarded or left purely verbal. Complete it and leave it with the patient, or forward it per local/theater policy if mission tempo prevents finishing on scene.' },
+   smog:'SMOG p.223 — Patient Report and Transfer of Care at the Receiving Hospital',
+   vitalEffect:{ correct:{}, incorrect:{}, timeout:{} } },
+];
+
+/* ---------------------------------------------------------------------------------------
+   SCENARIO 3 — "Summit 3": Altitude illness (AMS -> HACE, concurrent HAPE risk)
+   Non-traumatic case where aviation decisions (altitude, descent) ARE the treatment.
+   --------------------------------------------------------------------------------------- */
+const SU_T1 = [
+ { id:'su_p1_1', phase:1, category:'NEURO', type:'mcq',
+   prompt:'Differentiate the Altitude Illness',
+   detail:'On exam: headache, nausea, fatigue, and new-onset ataxia (stumbling gait) with slowed responses to questions.',
+   options:[
+     {id:'a', text:'Acute Mountain Sickness (AMS) — headache/nausea without altered mental status'},
+     {id:'b', text:'High Altitude Cerebral Edema (HACE) — AMS plus ataxia and altered mental status'},
+     {id:'c', text:'High Altitude Pulmonary Edema (HAPE) — respiratory-predominant'},
+     {id:'d', text:'Not altitude-related — likely dehydration only'}],
+   correct:'b',
+   feedback:{ correct:'Correct — ataxia plus altered mental status on top of AMS symptoms defines HACE. Any altered mental status or abnormal gait at altitude should be presumed cerebral edema.',
+              incorrect:'Ataxia and altered mental status on top of headache/nausea define HACE, not plain AMS. Any altered mental status or abnormal gait at altitude should be presumed cerebral edema until treated.' },
+   smog:'SMOG p.34 — Altitude Illness, High Altitude Cerebral Edema (HACE)',
+   vitalEffect:{ correct:{}, incorrect:{hr:4}, timeout:{hr:6} } },
+
+ { id:'su_p1_2', phase:1, category:'GEN', type:'checklist',
+   prompt:'Universal Altitude Illness Treatment',
+   detail:'Initiating treatment for all altitude illness presentations, regardless of severity.',
+   options:[
+     {id:'a', text:'100% FiO2'},
+     {id:'b', text:'IV / IO access'},
+     {id:'c', text:'Cardiac monitor'},
+     {id:'d', text:'Note to aircrew: fly the lowest allowable altitude'},
+     {id:'e', text:'Encourage ambulation to "walk it off"'}],
+   correct:['a','b','c','d'],
+   feedback:{ correct:'Correct — O2, IV/IO access, cardiac monitoring, and flying the lowest allowable altitude apply to every altitude illness presentation. Exertion worsens all three.',
+              incorrect:'O2, IV/IO access, cardiac monitoring, and a note to aircrew to fly the lowest allowable altitude apply across AMS/HACE/HAPE — exertion (like "walking it off") makes altitude illness worse, not better.' },
+   smog:'SMOG p.34 — Altitude Illness, Treatment (For All)',
+   vitalEffect:{ correct:{spo2:1}, incorrect:{spo2:-2}, timeout:{spo2:-3} } },
+
+ { id:'su_p1_3', phase:1, category:'NEURO', type:'mcq',
+   prompt:'Medication Decision',
+   detail:'Confirmed HACE — ataxia and altered mental status.',
+   options:[
+     {id:'a', text:'Acetazolamide 250 mg PO only'},
+     {id:'b', text:'Dexamethasone 8 mg IV/IO/PO x1, then 4 mg q6h until asymptomatic'},
+     {id:'c', text:'Nifedipine extended-release 30 mg PO'},
+     {id:'d', text:'Withhold medication — treat with O2 and descent alone'}],
+   correct:'b',
+   feedback:{ correct:'Correct — HACE (headache with altered mental status or ataxia) is treated with Dexamethasone. Acetazolamide is for AMS without altered mental status; Nifedipine is for HAPE\'s pulmonary symptoms.',
+              incorrect:'HACE calls for Dexamethasone, not Acetazolamide (that\'s for AMS without altered mental status) or Nifedipine (that\'s for HAPE). O2 and descent are also indicated, but medication isn\'t withheld.' },
+   smog:'SMOG p.34 — Altitude Illness, HACE Treatment',
+   vitalEffect:{ correct:{}, incorrect:{hr:4}, timeout:{hr:6} } },
+
+ { id:'su_p1_4', phase:1, category:'GEN', type:'checklist',
+   prompt:'Ground Actions Before Load',
+   detail:'Litter/ambulatory team is staged, aircraft is on final approach.',
+   options:[
+     {id:'a', text:'Attempt to gain patient info prior to landing'},
+     {id:'b', text:'Ensure site security'},
+     {id:'c', text:'Collect documentation'},
+     {id:'d', text:'Brief and guide the team to the aircraft'},
+     {id:'e', text:'Skip documentation collection to save time'}],
+   correct:['a','b','c','d'],
+   feedback:{ correct:'Correct — these are the standard pick-up actions. Documentation should still be collected, never skipped.',
+              incorrect:'Documentation should still be collected during pick-up, even for a non-trauma casualty — skipping it leaves the receiving team without the full picture.' },
+   smog:'SMOG p.11 — Tactical Evacuation, Ground "Pick-Up" Phase',
+   vitalEffect:{ correct:{}, incorrect:{}, timeout:{} } },
+];
+
+const SU_T2 = [
+ { id:'su_p2_1', phase:2, category:'GEN', type:'checklist',
+   prompt:'DO NOW — Packaging Checks',
+   detail:'Reassessing before load.',
+   options:[
+     {id:'a', text:'Confirm O2 delivery device is secured and functioning'},
+     {id:'b', text:'Verify IV / IO access is secure'},
+     {id:'c', text:'Document medication administered (route, dose, time)'},
+     {id:'d', text:'Secure the patient and personal effects for transport'},
+     {id:'e', text:'Skip vitals until airborne'}],
+   correct:['a','b','c','d'],
+   feedback:{ correct:'Correct — O2 device, IV access, documented medication, and securing the patient/effects are the standard packaging checks.',
+              incorrect:'Vitals get checked before load, not deferred to altitude — along with confirming the O2 device, IV access, and documenting medication given.' },
+   smog:'SMOG p.224 — Facility Transfer Checklist framework; p.34 Altitude Illness',
+   vitalEffect:{ correct:{spo2:1}, incorrect:{spo2:-2}, timeout:{spo2:-3} } },
+
+ { id:'su_p2_2', phase:2, category:'C', type:'checklist', onComplete:'activateMonitor',
+   prompt:'Place Patient on Monitor',
+   detail:'Setting up continuous monitoring before load. This step brings the patient onto the cardiac / SpO2 monitor — the live monitor panel will activate once you submit.',
+   options:[
+     {id:'a', text:'Set up cardiac / SpO2 monitor'},
+     {id:'b', text:'Ensure IV access is secure'},
+     {id:'c', text:'Prepare O2 delivery for transport'},
+     {id:'d', text:'Review vitals trend since arrival on scene'},
+     {id:'e', text:'Delay monitor setup until cruise altitude'}],
+   correct:['a','b','c','d'],
+   feedback:{ correct:'Correct — the monitor goes on before load, alongside confirmed IV access, prepared O2 delivery, and a review of how vitals have trended so far.',
+              incorrect:'Monitoring starts before load, not at cruise altitude — set up the monitor, confirm IV access, prep O2 delivery, and review the vitals trend now.' },
+   smog:'SMOG p.224 — Facility Transfer Checklist, "C" (DO NOW)',
+   vitalEffect:{ correct:{spo2:2}, incorrect:{spo2:-2}, timeout:{spo2:-4} } },
+
+ { id:'su_p2_3', phase:2, category:'GEN', type:'checklist',
+   prompt:'TAKE WITH — Equipment Pack',
+   detail:'Final equipment check before wheels-up.',
+   options:[
+     {id:'a', text:'Supplemental O2 (duration calculated for the flight)'},
+     {id:'b', text:'Dexamethasone / Acetazolamide / Nifedipine per protocol'},
+     {id:'c', text:'Hypothermia prevention kit / blankets'},
+     {id:'d', text:'Cardiac / SpO2 monitor leads'},
+     {id:'e', text:'Patient\'s personal luggage'}],
+   correct:['a','b','c','d'],
+   feedback:{ correct:'Correct — O2 with duration calculated, the altitude illness medication set, hypothermia prevention, and monitor leads round out the pack.',
+              incorrect:'Bring O2 (duration calculated for the flight), the altitude illness medications, hypothermia prevention gear, and monitor leads — not personal luggage.' },
+   smog:'SMOG p.224 — TAKE WITH IN FLIGHT; p.234 Oxygen Cylinder Life; p.34 Altitude Illness Treatment',
+   vitalEffect:{ correct:{}, incorrect:{}, timeout:{} } },
+
+ { id:'su_p2_4', phase:2, category:'DOC', type:'dynamic-go-hold',
+   prompt:'Pre-Transfer GO / HOLD Decision',
+   detail:'Check the live monitor against standard pre-transport vital sign thresholds: HR 50–120/min, SBP >90 mmHg, SpO2 >90–96%, Temp >95°F/35°C. Do NOT transport if HR <50 or >120, SBP <90, temp <35°C, or SpO2 <90% on supplemental O2 unless documented urgent need.',
+   options:[
+     {id:'a', text:'Proceed — values are within acceptable pre-transfer parameters'},
+     {id:'b', text:'Hold — address the out-of-range parameter(s), or document why transfer cannot wait'}],
+   feedback:{ correct:'Correct read of the monitor against standard pre-transport thresholds.',
+              incorrect:'Re-check the monitor against the standard pre-transport thresholds: HR 50–120, SBP >90, SpO2 >90–96%, Temp >95°F/35°C. Any one out of range means Hold and mitigate (or document urgent need) before wheels-up.' },
+   smog:'SMOG p.218-219 — Pre-Transfer Patient Status Requirements (reference thresholds)',
+   vitalEffect:{ correct:{sbp:2, hr:-2}, incorrect:{sbp:-4, hr:6}, timeout:{sbp:-4, hr:6} } },
+];
+
+const SU_T3 = [
+ { id:'su_p3_1', phase:3, category:'ALT', type:'mcq',
+   prompt:'Altitude Consideration — Core Decision',
+   detail:'Aircrew requests a cruising altitude of 9,500 ft for fuel efficiency. Patient has HACE.',
+   options:[
+     {id:'a', text:'Approve any altitude — it doesn\'t matter once treatment has started'},
+     {id:'b', text:'Direct the aircrew to fly the lowest allowable altitude given the patient\'s condition'},
+     {id:'c', text:'Request maximum altitude to reduce flight time'},
+     {id:'d', text:'No input needed from medical crew on altitude'}],
+   correct:'b',
+   feedback:{ correct:'Correct — "fly the lowest allowable altitude" is explicit treatment guidance for altitude illness, not just a suggestion.',
+              incorrect:'Flying the lowest allowable altitude is part of the treatment for altitude illness — the medical crew should actively weigh in, not defer entirely to fuel efficiency or flight time.' },
+   smog:'SMOG p.34 — Altitude Illness, Treatment (For All)',
+   vitalEffect:{ correct:{hr:-2}, incorrect:{hr:6}, timeout:{hr:8} } },
+
+ { id:'su_p3_2', phase:3, category:'NEURO', type:'checklist',
+   prompt:'Serial Neuro Reassessment',
+   detail:'Mid-flight reassessment interval.',
+   options:[
+     {id:'a', text:'Reassess mental status and gait/ataxia at intervals'},
+     {id:'b', text:'Document any change immediately'},
+     {id:'c', text:'Escalate / contact medical control if worsening'},
+     {id:'d', text:'Assume stable without rechecking'}],
+   correct:['a','b','c'],
+   feedback:{ correct:'Correct — serial neuro checks, immediate documentation of change, and escalation if worsening are the standard of care for a HACE patient in flight.',
+              incorrect:'A HACE patient needs serial neuro reassessment with any change documented immediately and escalated — never assumed stable without rechecking.' },
+   smog:'SMOG p.34 — Altitude Illness, Notes/Cautions ("monitor... note any changes")',
+   vitalEffect:{ correct:{}, incorrect:{hr:3}, timeout:{hr:5} } },
+
+ { id:'su_p3_3', phase:3, category:'R', type:'mcq', modes:['moderate','difficult'],
+   prompt:'In-Flight Complication — Concurrent HAPE',
+   detail:'New crackles on auscultation, tachypnea, and a productive cough with pink frothy sputum.',
+   options:[
+     {id:'a', text:'These findings are incidental — continue as planned'},
+     {id:'b', text:'Recognize evolving HAPE: increase O2, consider Nifedipine ER per protocol, consider assisted ventilation'},
+     {id:'c', text:'Decrease O2 to avoid oxygen toxicity'},
+     {id:'d', text:'No action — wait for landing'}],
+   correct:'b',
+   feedback:{ correct:'Correct — crackles, tachypnea, and pink frothy sputum are classic HAPE. Increase O2, consider Nifedipine ER, and be ready to assist ventilation. HAPE and HACE can occur together.',
+              incorrect:'Crackles, tachypnea, and pink frothy sputum are HAPE until proven otherwise — increase O2, consider Nifedipine ER, and be ready to assist ventilation. Don\'t dismiss it or reduce O2.' },
+   smog:'SMOG p.34 — Altitude Illness, High Altitude Pulmonary Edema (HAPE)',
+   vitalEffect:{ correct:{spo2:5}, incorrect:{spo2:-8, hr:8}, timeout:{spo2:-11, hr:11} } },
+
+ { id:'su_p3_4', phase:3, category:'H', type:'mcq',
+   prompt:'In-Flight — Temperature Trending Down',
+   detail:'Cabin temperature is dropping; the monitor shows the patient\'s temperature trending down.',
+   options:[
+     {id:'a', text:'Apply/continue HPMK, warmed IV fluids, blankets or heat packs; close cabin doors/windows if able'},
+     {id:'b', text:'No action needed — hypothermia isn\'t a concern in flight'},
+     {id:'c', text:'Increase IV fluid rate with room-temperature fluids'},
+     {id:'d', text:'Wait until landing to address it'}],
+   correct:'a',
+   feedback:{ correct:'Correct — altitude drops ~3.5°F per 1,000 ft, worsened by rotor-wash and airspeed. Keep HPMK/warming measures active throughout the flight.',
+              incorrect:'Temperature drops roughly 3.5°F per 1,000 ft of altitude, compounded by rotor-wash — this needs active warming now, not room-temp fluids or a wait-and-see approach.' },
+   smog:'SMOG p.215-216 — Altitude Physiology, Hypothermia',
+   vitalEffect:{ correct:{temp:0.3}, incorrect:{temp:-0.5}, timeout:{temp:-0.6} } },
+
+ { id:'su_p3_5', phase:3, category:'ALT', type:'mcq', modes:['difficult'],
+   prompt:'Escalating HACE — Descent Decision',
+   detail:'Despite treatment, mental status continues to worsen — patient is now minimally responsive.',
+   options:[
+     {id:'a', text:'Continue the current plan; no change'},
+     {id:'b', text:'Request immediate descent of at least 300–1,000 m (or the lowest safe altitude) and the fastest routing to definitive care'},
+     {id:'c', text:'Increase altitude to reduce turbulence'},
+     {id:'d', text:'Sedate to mask the agitation only'}],
+   correct:'b',
+   feedback:{ correct:'Correct — the treatment of choice for worsening altitude illness is supplemental O2 and descent, at least 300–1,000 m, with the least patient exertion possible.',
+              incorrect:'Worsening mental status in HACE calls for immediate descent (at least 300–1,000 m) and the fastest routing to definitive care — not holding course, climbing, or masking the exam with sedation.' },
+   smog:'SMOG p.34 — Altitude Illness, Notes/Cautions',
+   vitalEffect:{ correct:{spo2:3}, incorrect:{spo2:-6, hr:8}, timeout:{spo2:-9, hr:11} } },
+
+ { id:'su_p3_6', phase:3, category:'DOC', type:'checklist',
+   prompt:'Approaching the Receiving Facility',
+   detail:'Preparing for hand-off.',
+   options:[
+     {id:'a', text:'Conduct a final serial neurologic assessment'},
+     {id:'b', text:'Check placement of all lines/monitor leads; confirm function'},
+     {id:'c', text:'Ensure wires/tubing have adequate slack and are secured'},
+     {id:'d', text:'Prepare the patient and report for the receiving facility'},
+     {id:'e', text:'Disconnect the monitor early to save time on landing'}],
+   correct:['a','b','c','d'],
+   feedback:{ correct:'Correct — a final neuro check, line/lead checks, secured wiring, and a prepared report round out the pre-landing responsibilities.',
+              incorrect:'The monitor stays connected until hand-off — disconnecting early breaks continuous monitoring exactly when it matters most, especially for a fluctuating neuro exam.' },
+   smog:'SMOG p.220 — Post-Op & CC Interfacility Transfer, in-flight (H/I) responsibilities',
+   vitalEffect:{ correct:{hr:-2}, incorrect:{hr:4}, timeout:{hr:5} } },
+];
+
+const SU_T4 = [
+ { id:'su_p4_1', phase:4, category:'DOC', type:'checklist',
+   prompt:'Building the Hand-off Report',
+   detail:'Preparing your verbal and written report for the receiving team.',
+   options:[
+     {id:'a', text:'Administrative data'},
+     {id:'b', text:'Onset timeline and symptom progression'},
+     {id:'c', text:'Working diagnosis (AMS/HACE/HAPE) and treatment given'},
+     {id:'d', text:'Response to treatment / current status'},
+     {id:'e', text:'Personal opinions about the sending unit\'s decision to stay at altitude'}],
+   correct:['a','b','c','d'],
+   feedback:{ correct:'Correct — administrative data, onset/progression, working diagnosis with treatment given, and current status make up the required hand-off report.',
+              incorrect:'The hand-off report is factual: administrative data, onset/progression, working diagnosis with treatment given, and current status — leave opinions about other units\' decisions out of it.' },
+   smog:'SMOG p.220/223 — Post-Op & CC Interfacility Transfer, Patient Care Report',
+   vitalEffect:{ correct:{}, incorrect:{}, timeout:{} } },
+
+ { id:'su_p4_2', phase:4, category:'DOC', type:'mcq',
+   prompt:'Transfer of Care',
+   detail:'You arrive at the receiving facility\'s Emergency Department.',
+   options:[
+     {id:'a', text:'Transfer responsibility of care at the bedside in the receiving ED (routine practice)'},
+     {id:'b', text:'Always transfer care on the helipad regardless of the situation'},
+     {id:'c', text:'Delay hand-off report until documentation is fully typed'},
+     {id:'d', text:'Hand off to the first available staff member without a report'}],
+   correct:'a',
+   feedback:{ correct:'Correct — care is routinely transferred at the receiving ED bedside; helipad transfer is reserved for rare situations like MCIs or pending emergency flights.',
+              incorrect:'Care is routinely transferred at the bedside in the receiving ED. Helipad transfer is the exception, not the default, and a verbal report is never skipped or delayed for paperwork.' },
+   smog:'SMOG p.223 — Patient Report and Transfer of Care at the Receiving Hospital',
+   vitalEffect:{ correct:{}, incorrect:{}, timeout:{} } },
+
+ { id:'su_p4_3', phase:4, category:'DOC', type:'mcq',
+   prompt:'Documentation Under Time Pressure',
+   detail:'Mission tempo is extremely high — you don\'t have time to fully complete the patient care documentation before your next tasking.',
+   options:[
+     {id:'a', text:'Leave documentation incomplete and depart without notice'},
+     {id:'b', text:'Complete and leave documentation with the patient; if unable, forward it IAW local/theater policy'},
+     {id:'c', text:'Discard the documentation — it\'s now the receiving facility\'s responsibility'},
+     {id:'d', text:'Give only a verbal summary — written documentation is optional'}],
+   correct:'b',
+   feedback:{ correct:'Correct — documentation is completed and left with the patient when possible; if mission requirements prevent that, it\'s forwarded per local/theater policy, never dropped.',
+              incorrect:'Documentation is never discarded or left purely verbal. Complete it and leave it with the patient, or forward it per local/theater policy if mission tempo prevents finishing on scene.' },
+   smog:'SMOG p.223 — Patient Report and Transfer of Care at the Receiving Hospital',
+   vitalEffect:{ correct:{}, incorrect:{}, timeout:{} } },
+];
+
+/* ---------------------------------------------------------------------------------------
+   SCENARIO REGISTRY
+   --------------------------------------------------------------------------------------- */
+const SCENARIOS = {
+  redwood6: {
+    id:'redwood6', title:'"Redwood 6"', tag:'Trauma · Hemorrhagic Shock',
+    shortDesc:'GSW polytrauma with a blast MOI. Massive hemorrhage, airway loss, tension pneumothorax — a MARCHES-driven trauma continuum from point of injury to hand-off.',
+    briefing:{ title:'Casualty "Redwood 6"',
+      text:`9-line received for a single casualty: GSW to right thigh with a blast overpressure component (secondary fragmentation to face), point of injury, ambient temp 45°F. Litter teams and a security element are on the ground. Aircraft is inbound. You are the Flight Paramedic/Provider.\n\nYour mission spans the full En Route Care continuum: pick-up, packaging and loading, the in-flight leg, and hand-off at the receiving facility. Once the patient is on the monitor, treat every number and waveform as live.` },
+    initialVitals:{ hr:134, sbp:78, dbp:50, spo2:86, etco2:26, rr:28, temp:35.2 },
+    phases:[
+      { id:1, name:'Ground Pick-Up',          subtitle:'Tactical Evacuation — Point of Injury', tasks:RW_T1 },
+      { id:2, name:'Packaging & Loading',     subtitle:'Facility Transfer Checklist',           tasks:RW_T2 },
+      { id:3, name:'In-Flight En Route Care', subtitle:'Aviation Phase — Monitor Live',          tasks:RW_T3 },
+      { id:4, name:'Hand-off',                subtitle:'Receiving Facility',                    tasks:RW_T4 },
+    ]
+  },
+  titan4: {
+    id:'titan4', title:'"Titan 4"', tag:'Respiratory Failure · ARDS',
+    shortDesc:'Blast lung, day 2, evolving ARDS. An already-intubated "transfer" patient — ventilator management, PEEP/FiO2 titration, and altitude effects on the airway carry this one.',
+    briefing:{ title:'Casualty "Titan 4"',
+      text:`Patient received from a Role 2 MTF: blast lung injury, day 2 post-injury, evolving ARDS. Already intubated and ventilated, hemodynamically stable but hypoxic on a high FiO2. Transfer ordered to a Role 3 facility for definitive respiratory support. You are the Flight Paramedic/Provider receiving report and taking the patient onto your transport ventilator.\n\nThis is a "transfer" patient, not a fresh field intubation — your job is to verify, match, and manage an already-established ventilator course through packaging, the in-flight leg, and hand-off. Once the patient is on the monitor, treat every number and waveform as live.` },
+    initialVitals:{ hr:112, sbp:104, dbp:66, spo2:91, etco2:33, rr:22, temp:36.6 },
+    phases:[
+      { id:1, name:'Receiving the Patient',   subtitle:'Verifying an Established Ventilator Course', tasks:TI_T1 },
+      { id:2, name:'Packaging & Loading',     subtitle:'Facility Transfer Checklist',                tasks:TI_T2 },
+      { id:3, name:'In-Flight En Route Care', subtitle:'Aviation Phase — Monitor Live',               tasks:TI_T3 },
+      { id:4, name:'Hand-off',                subtitle:'Receiving Facility',                         tasks:TI_T4 },
+    ]
+  },
+  summit3: {
+    id:'summit3', title:'"Summit 3"', tag:'Altitude Illness · AMS / HACE / HAPE',
+    shortDesc:'Non-traumatic casualty at a high-altitude outpost — AMS progressing to HACE, with HAPE risk. Altitude and descent decisions ARE the treatment here.',
+    briefing:{ title:'Casualty "Summit 3"',
+      text:`9-line received for a single non-trauma casualty at a high-altitude observation post (11,500 ft): headache, nausea, and increasing unsteadiness over the last 6 hours. No history of trauma. Weather is marginal; the aircraft can reach the site but altitude and terrain will shape your en route options. You are the Flight Paramedic/Provider.\n\nThis mission runs the full continuum — pick-up, packaging and loading, the in-flight leg, and hand-off — but the primary threat here is physiological, not traumatic, and your aviation decisions (altitude, descent) are part of the treatment. Once the patient is on the monitor, treat every number and waveform as live.` },
+    initialVitals:{ hr:98, sbp:112, dbp:70, spo2:88, etco2:31, rr:20, temp:36.1 },
+    phases:[
+      { id:1, name:'Focused Primary Exam',    subtitle:'High-Altitude Outpost — Non-Traumatic', tasks:SU_T1 },
+      { id:2, name:'Packaging & Loading',     subtitle:'Facility Transfer Checklist',           tasks:SU_T2 },
+      { id:3, name:'In-Flight En Route Care', subtitle:'Aviation Phase — Monitor Live',          tasks:SU_T3 },
+      { id:4, name:'Hand-off',                subtitle:'Receiving Facility',                    tasks:SU_T4 },
+    ]
+  }
+};
+const SCENARIO_LIST = Object.values(SCENARIOS);
+
+const VITAL_BOUNDS = {
+  hr:[30,180], sbp:[50,180], dbp:[30,120], spo2:[70,100], etco2:[10,70], rr:[4,40], temp:[32,40]
+};
+
+/* ---------------------------------------------------------------------------------------
+   STATE
+   --------------------------------------------------------------------------------------- */
+let state = null;
+function freshState(){
+  const placeholderVitals = { hr:90, sbp:110, dbp:70, spo2:97, etco2:38, rr:16, temp:37.0 };
+  return {
+    screen:'setup',
+    scenarioId:null,
+    difficulty:null,
+    phaseIndex:0,
+    taskIndex:0,
+    monitorActive:false,
+    muted:false,
+    audioCtx:null,
+    lastBeep:0,
+    vitals:Object.assign({}, placeholderVitals),
+    vitalsTarget:Object.assign({}, placeholderVitals),
+    cardiacPhase:0,
+    respPhase:0,
+    log:[],
+    score:0,
+    maxScore:0,
+    task:{ selected:null, checklist:new Set(), submitted:false, outcome:null, hintUsed:false, timeLeft:0 },
+    timerId:null,
+    heartbeatId:null,
+    rafId:null,
+    lastFrameTs:null,
+  };
+}
+state = freshState();
+
+/* ---------------------------------------------------------------------------------------
+   HELPERS
+   --------------------------------------------------------------------------------------- */
+function clamp(key,v){ const b=VITAL_BOUNDS[key]; return Math.min(b[1],Math.max(b[0],v)); }
+function activeTasks(phase){ return phase.tasks.filter(t=>!t.modes || t.modes.includes(state.difficulty)); }
+function currentScenario(){ return SCENARIOS[state.scenarioId]; }
+function currentPhase(){ return currentScenario().phases[state.phaseIndex]; }
+function currentTaskList(){ return activeTasks(currentPhase()); }
+function currentTask(){ return currentTaskList()[state.taskIndex]; }
+function diffCfg(){ return DIFFICULTY[state.difficulty]; }
+function totalTaskCount(){ return currentScenario().phases.reduce((s,p)=>s+activeTasks(p).length,0); }
+function completedTaskCount(){
+  let n=0;
+  const phases = currentScenario().phases;
+  for(let i=0;i<state.phaseIndex;i++) n += activeTasks(phases[i]).length;
+  n += state.taskIndex;
+  return n;
+}
+
+function isGoHoldOk(v){
+  return v.hr>=50 && v.hr<=120 && v.sbp>90 && v.spo2>90 && v.temp>35.0;
+}
+
+function alarms(){
+  const v=state.vitals, out=[];
+  if(v.hr<50||v.hr>120) out.push('HR');
+  if(v.spo2<90) out.push('SpO2');
+  if(v.etco2<30||v.etco2>50) out.push('EtCO2');
+  if(v.sbp<90) out.push('BP');
+  return out;
+}
+
+function beep(freq){
+  if(state.muted) return;
+  try{
+    if(!state.audioCtx) state.audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+    const now = state.audioCtx.currentTime;
+    if(now - state.lastBeep < 0.9) return;
+    state.lastBeep = now;
+    const o = state.audioCtx.createOscillator();
+    const g = state.audioCtx.createGain();
+    o.type='sine'; o.frequency.value=freq||880;
+    g.gain.setValueAtTime(0.001, now);
+    g.gain.exponentialRampToValueAtTime(0.11, now+0.01);
+    g.gain.exponentialRampToValueAtTime(0.001, now+0.14);
+    o.connect(g); g.connect(state.audioCtx.destination);
+    o.start(now); o.stop(now+0.16);
+  }catch(e){/* audio not available */}
+}
+
+/* ---------------------------------------------------------------------------------------
+   VITALS / MONITOR ENGINE
+   --------------------------------------------------------------------------------------- */
+function applyVitalEffect(effect, outcomeKey){
+  if(!effect) return;
+  const e = effect[outcomeKey] || {};
+  const mult = diffCfg() ? diffCfg().vitalMult : 1;
+  Object.keys(e).forEach(k=>{
+    state.vitalsTarget[k] = clamp(k, (state.vitalsTarget[k]||0) + e[k]*mult);
+  });
+}
+
+function heartbeatTick(){
+  // ease actual vitals toward target + small physiologic noise
+  Object.keys(state.vitals).forEach(k=>{
+    const noiseSigma = { hr:1.4, sbp:2, dbp:1.4, spo2:0.35, etco2:0.7, rr:0.5, temp:0.04 }[k]||0.5;
+    const noise = (Math.random()-0.5)*2*noiseSigma;
+    const eased = state.vitals[k] + (state.vitalsTarget[k]-state.vitals[k])*0.28 + noise;
+    state.vitals[k] = clamp(k, eased);
+  });
+  const al = alarms();
+  if(al.length){ beep(al.includes('SpO2')||al.includes('HR') ? 1046:660); }
+  // countdown timer
+  if(!state.task.submitted && diffCfg() && diffCfg().timer>0){
+    state.task.timeLeft -= 1;
+    if(state.task.timeLeft<=0){
+      submitTask(true);
+      return;
+    }
+  }
+  render();
+}
+
+function startHeartbeat(){
+  if(state.heartbeatId) return;
+  state.heartbeatId = setInterval(heartbeatTick, 1000);
+}
+function stopHeartbeat(){
+  if(state.heartbeatId){ clearInterval(state.heartbeatId); state.heartbeatId=null; }
+}
+
+/* waveform shape functions, phase in [0,1) */
+function ecgShape(phase){
+  const g=(mu,sigma,amp)=> amp*Math.exp(-((phase-mu)*(phase-mu))/(2*sigma*sigma));
+  let y=0;
+  y+=g(0.10,0.020,0.10);   // P
+  y+=g(0.185,0.006,-0.14); // Q
+  y+=g(0.20,0.008,1.0);    // R
+  y+=g(0.215,0.008,-0.32); // S
+  y+=g(0.42,0.055,0.22);   // T
+  return y;
+}
+function plethShape(phase){
+  let y;
+  if(phase<0.14){ y = phase/0.14; }
+  else { y = Math.exp(-((phase-0.14)*3.4)); }
+  y += 0.14*Math.exp(-((phase-0.38)*(phase-0.38))/(2*0.02*0.02));
+  return y;
+}
+function capnoShape(phase){
+  if(phase<0.32) return 0;
+  if(phase<0.42) return (phase-0.32)/0.10;
+  if(phase<0.84) return 1 + (phase-0.42)*0.12;
+  if(phase<0.94) return Math.max(0, 1 - (phase-0.84)/0.10);
+  return 0;
+}
+
+function initWaveCanvas(id){
+  const c = document.getElementById(id);
+  if(!c) return null;
+  const cssW = c.clientWidth||300, cssH = c.clientHeight||52;
+  const dpr = window.devicePixelRatio||1;
+  if(c.width !== Math.round(cssW*dpr) || c.height !== Math.round(cssH*dpr)){
+    c.width = Math.round(cssW*dpr); c.height = Math.round(cssH*dpr);
+  }
+  const ctx = c.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  return {ctx, w:cssW, h:cssH};
+}
+
+function drawWave(id, buf, color){
+  const g = initWaveCanvas(id);
+  if(!g) return;
+  const {ctx,w,h} = g;
+  ctx.clearRect(0,0,w,h);
+  ctx.beginPath();
+  ctx.lineWidth = 1.6;
+  ctx.strokeStyle = color;
+  ctx.shadowColor = color;
+  ctx.shadowBlur = 3;
+  for(let i=0;i<buf.length;i++){
+    const x = (i/(buf.length-1))*w;
+    const y = buf[i];
+    if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+  }
+  ctx.stroke();
+}
+
+let waveBuf = { ecg:[], pleth:[], capno:[] };
+
+function monitorFrame(ts){
+  if(!state.lastFrameTs) state.lastFrameTs = ts;
+  let dt = ts - state.lastFrameTs;
+  state.lastFrameTs = ts;
+  if(dt>100) dt=16; // clamp big jumps (tab backgrounded)
+
+  const hr = state.vitals.hr, rr = Math.max(6,state.vitals.rr);
+  state.cardiacPhase = (state.cardiacPhase + dt*(hr/60000)) % 1;
+  state.respPhase = (state.respPhase + dt*(rr/60000)) % 1;
+
+  const ecgC = document.getElementById('wave-ecg');
+  const plethC = document.getElementById('wave-pleth');
+  const capnoC = document.getElementById('wave-capno');
+
+  if(ecgC){
+    const g = initWaveCanvas('wave-ecg');
+    if(g){
+      const baseline = g.h*0.5, amp = g.h*0.42;
+      const val = baseline - ecgShape(state.cardiacPhase)*amp;
+      pushBuf(waveBuf.ecg, val, g.w);
+      drawWave('wave-ecg', waveBuf.ecg, alarms().includes('HR') ? '#ef4444' : '#34d399');
+    }
+  }
+  if(plethC){
+    const g = initWaveCanvas('wave-pleth');
+    if(g){
+      const baseline = g.h*0.85;
+      const spo2Frac = Math.max(0.25, (state.vitals.spo2-70)/30);
+      const amp = g.h*0.7*spo2Frac;
+      const val = baseline - plethShape(state.cardiacPhase)*amp;
+      pushBuf(waveBuf.pleth, val, g.w);
+      drawWave('wave-pleth', waveBuf.pleth, alarms().includes('SpO2') ? '#ef4444' : '#22d3ee');
+    }
+  }
+  if(capnoC){
+    const g = initWaveCanvas('wave-capno');
+    if(g){
+      const baseline = g.h*0.85;
+      const heightFrac = Math.max(0.15, Math.min(1.2, state.vitals.etco2/45));
+      const amp = g.h*0.68*heightFrac;
+      const val = baseline - capnoShape(state.respPhase)*amp;
+      pushBuf(waveBuf.capno, val, g.w);
+      drawWave('wave-capno', waveBuf.capno, alarms().includes('EtCO2') ? '#ef4444' : '#f5a623');
+    }
+  }
+
+  updateMonitorNumerics();
+
+  if(state.monitorActive && state.screen==='phase'){
+    state.rafId = requestAnimationFrame(monitorFrame);
+  } else {
+    state.rafId = null;
+  }
+}
+function pushBuf(buf, val, targetLen){
+  buf.push(val);
+  while(buf.length>targetLen) buf.shift();
+  while(buf.length<targetLen) buf.unshift(val);
+}
+function updateMonitorNumerics(){
+  const set=(id,val)=>{ const el=document.getElementById(id); if(el) el.textContent=val; };
+  set('num-hr', Math.round(state.vitals.hr));
+  set('num-spo2', Math.round(state.vitals.spo2));
+  set('num-etco2', Math.round(state.vitals.etco2));
+  set('num-bp', Math.round(state.vitals.sbp)+'/'+Math.round(state.vitals.dbp));
+  set('num-rr', Math.round(state.vitals.rr));
+  set('num-temp', (state.vitals.temp*9/5+32).toFixed(1));
+  const al = alarms();
+  const banner = document.getElementById('alarm-banner');
+  if(banner) banner.style.display = al.length ? 'flex' : 'none';
+  const alText = document.getElementById('alarm-text');
+  if(alText) alText.textContent = al.length ? ('⚠ ALARM — ' + al.join(', ') + ' out of range') : '';
+}
+function ensureMonitorLoop(){
+  if(state.monitorActive && state.screen==='phase' && !state.rafId){
+    state.lastFrameTs = null;
+    state.rafId = requestAnimationFrame(monitorFrame);
+  }
+}
+
+/* ---------------------------------------------------------------------------------------
+   SCORING / TASK FLOW
+   --------------------------------------------------------------------------------------- */
+function taskWeight(){ return 10 * (diffCfg()?diffCfg().scoreMult:1); }
+
+function evaluateTask(task, timedOut){
+  if(task.type==='dynamic-go-hold'){
+    const ok = isGoHoldOk(task._snapshot);
+    const chosen = state.task.selected;
+    const correctChoice = ok ? 'a' : 'b';
+    if(timedOut) return 'timeout';
+    return chosen===correctChoice ? 'correct' : 'incorrect';
+  }
+  if(task.type==='mcq'){
+    if(timedOut) return 'timeout';
+    return state.task.selected===task.correct ? 'correct' : 'incorrect';
+  }
+  // checklist
+  if(timedOut) return 'timeout';
+  const chosen = state.task.checklist;
+  const correctSet = new Set(task.correct);
+  let hits=0, misses=0;
+  chosen.forEach(id=>{ if(correctSet.has(id)) hits++; else misses++; });
+  const frac = hits/correctSet.size - misses*0.5/ (task.options.length);
+  if(frac>=0.99 && misses===0) return 'correct';
+  if(frac>=0.45) return 'partial';
+  return 'incorrect';
+}
+
+function outcomeToVitalKey(outcome){
+  if(outcome==='timeout') return 'timeout';
+  if(outcome==='partial') return 'correct'; // partial nudges same direction, softened below
+  return outcome;
+}
+
+function submitTask(timedOut){
+  const task = currentTask();
+  if(!task || state.task.submitted) return;
+  clearTaskTimer();
+  if(task.type==='dynamic-go-hold' && !task._snapshot){ task._snapshot = Object.assign({}, state.vitals); }
+  const outcome = evaluateTask(task, timedOut);
+  state.task.submitted = true;
+  state.task.outcome = outcome;
+
+  const vitalKey = outcomeToVitalKey(outcome);
+  let mult = 1;
+  if(outcome==='partial') mult = 0.5;
+  const effect = task.vitalEffect || {};
+  const scaled = {}; Object.keys(effect[vitalKey]||{}).forEach(k=> scaled[k]=effect[vitalKey][k]*mult);
+  applyVitalEffect({[vitalKey]:scaled}, vitalKey);
+
+  const possible = taskWeight();
+  let awarded = 0;
+  if(outcome==='correct') awarded = possible;
+  else if(outcome==='partial') awarded = possible*0.5;
+  if(state.task.hintUsed && diffCfg().hints==='button') awarded = Math.max(0, awarded-2);
+
+  state.score += awarded;
+  state.maxScore += possible;
+
+  state.log.push({
+    id: task.id, phase: task.phase, category: task.category, prompt: task.prompt,
+    outcome, awarded, possible,
+    explanation: task.feedback ? ((outcome==='correct') ? task.feedback.correct : task.feedback.incorrect) : '',
+    smog: task.smog
+  });
+
+  if(task.onComplete==='activateMonitor'){
+    state.monitorActive = true;
+  }
+  render();
+  ensureMonitorLoop();
+}
+
+function clearTaskTimer(){ /* countdown now driven by heartbeat; nothing to clear separately */ }
+
+function selectMcqOption(optId){
+  if(state.task.submitted) return;
+  state.task.selected = optId;
+  render();
+  submitTask(false);
+}
+function toggleChecklistOption(optId){
+  if(state.task.submitted) return;
+  if(state.task.checklist.has(optId)) state.task.checklist.delete(optId);
+  else state.task.checklist.add(optId);
+  render();
+}
+function confirmChecklist(){
+  if(state.task.submitted) return;
+  submitTask(false);
+}
+function useHint(){
+  state.task.hintUsed = true;
+  render();
+}
+function nextTask(){
+  const list = currentTaskList();
+  state.taskIndex++;
+  if(state.taskIndex >= list.length){
+    state.phaseIndex++;
+    state.taskIndex = 0;
+  }
+  if(state.phaseIndex >= currentScenario().phases.length){
+    state.screen = 'debrief';
+    stopHeartbeat();
+    if(state.rafId){ cancelAnimationFrame(state.rafId); state.rafId=null; }
+    render();
+    return;
+  }
+  resetTaskState();
+  render();
+  ensureMonitorLoop();
+}
+function resetTaskState(){
+  const t = currentTask();
+  state.task = { selected:null, checklist:new Set(), submitted:false, outcome:null, hintUsed:false,
+                 timeLeft: (diffCfg()&&diffCfg().timer)?diffCfg().timer:0 };
+  if(t && t.type==='dynamic-go-hold'){ t._snapshot = Object.assign({}, state.vitals); }
+}
+
+/* ---------------------------------------------------------------------------------------
+   SETUP / NAV
+   --------------------------------------------------------------------------------------- */
+function chooseScenario(id){ state.scenarioId = id; render(); }
+function chooseDifficulty(d){ state.difficulty = d; render(); }
+function goBriefing(){
+  if(!state.difficulty || !state.scenarioId) return;
+  state.screen='briefing'; render();
+}
+function beginMission(){
+  state.screen='phase';
+  state.phaseIndex=0; state.taskIndex=0;
+  const iv = currentScenario().initialVitals;
+  state.vitals = Object.assign({}, iv);
+  state.vitalsTarget = Object.assign({}, iv);
+  state.monitorActive=false;
+  state.log=[]; state.score=0; state.maxScore=0;
+  waveBuf = {ecg:[],pleth:[],capno:[]};
+  resetTaskState();
+  render();
+  startHeartbeat();
+}
+function backToSetup(){
+  if(!confirm('End this mission and return to setup? Progress will be lost.')) return;
+  stopHeartbeat();
+  if(state.rafId) cancelAnimationFrame(state.rafId);
+  state = freshState();
+  render();
+}
+function restartMission(){
+  const d = state.difficulty, s = state.scenarioId;
+  stopHeartbeat();
+  if(state.rafId) cancelAnimationFrame(state.rafId);
+  state = freshState();
+  state.difficulty = d;
+  state.scenarioId = s;
+  render();
+}
+function toggleMute(){ state.muted = !state.muted; render(); }
+
+/* ---------------------------------------------------------------------------------------
+   RENDER
+   --------------------------------------------------------------------------------------- */
+function esc(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+
+function render(){
+  const app = document.getElementById('app');
+  if(state.screen==='setup') app.innerHTML = renderSetup();
+  else if(state.screen==='briefing') app.innerHTML = renderBriefing();
+  else if(state.screen==='phase') app.innerHTML = renderPhase();
+  else if(state.screen==='debrief') app.innerHTML = renderDebrief();
+  ensureMonitorLoop();
+}
+
+function header(){
+  return `<div class="topbar">
+    <div class="brand">
+      <div class="brand-badge">EC</div>
+      <div><div class="brand-name">ERC-Sim</div><div class="brand-sub">En Route Care Trainer · 2026 SMOG</div></div>
+    </div>
+  </div>`;
+}
+
+function renderSetup(){
+  const modes = ['easy','moderate','difficult'];
+  return header() + `
+  <div class="card">
+    <div class="section-label">1. Select Scenario</div>
+    <p class="muted small">Each scenario runs the full continuum — pick-up, packaging, in-flight, hand-off — but leans on a different part of the SMOG.</p>
+    ${SCENARIO_LIST.map(s=>`
+      <div class="scenario-card ${state.scenarioId===s.id?'selected':''}" onclick="chooseScenario('${s.id}')">
+        <div class="scenario-tag">${esc(s.tag)}</div>
+        <div class="scenario-title">${esc(s.title)}</div>
+        <p class="small muted" style="margin-top:4px;">${esc(s.shortDesc)}</p>
+      </div>`).join('')}
+
+    <div class="section-label">2. Select Training Mode</div>
+    <p class="muted small">Each mode changes decision timers, hint availability, in-flight complications, and how sharply the patient's vitals respond to your choices.</p>
+    ${modes.map(m=>`
+      <div class="mode-card ${state.difficulty===m?'selected':''}" onclick="chooseDifficulty('${m}')">
+        <div class="mode-title"><span class="pill pill-${m}">${DIFFICULTY[m].label}</span></div>
+        <p class="small muted" style="margin-top:6px;">${DIFFICULTY[m].desc}</p>
+      </div>`).join('')}
+    <button class="btn btn-primary" style="margin-top:8px;" ${(state.difficulty&&state.scenarioId)?'':'disabled'} onclick="goBriefing()">Continue →</button>
+  </div>
+  <div class="card small muted">
+    <b style="color:var(--text);">Source of truth:</b> content, checklists, thresholds, and terminology in this trainer are adapted directly from the 2026 Special Medical Operations Guide (SMOG), En Route Care chapter. Training use only — always defer to current official protocols and medical direction.
+  </div>`;
+}
+
+function renderBriefing(){
+  const sc = currentScenario();
+  return header() + `
+  <div class="card">
+    <span class="pill pill-${state.difficulty}">${DIFFICULTY[state.difficulty].label} MODE</span>
+    <span class="scenario-tag" style="margin-left:6px;">${esc(sc.tag)}</span>
+    <h2 style="margin-top:10px;">${esc(sc.briefing.title)}</h2>
+    <p style="white-space:pre-line;">${esc(sc.briefing.text)}</p>
+    <div class="row wrap" style="margin-top:14px;">
+      <div class="hud-chip">🩺 4 phases: ${sc.phases.map(p=>esc(p.name)).join(' → ')}</div>
+      <div class="hud-chip">📟 Live monitor once patient is placed on it</div>
+    </div>
+    <button class="btn btn-primary" style="margin-top:16px;" onclick="beginMission()">Begin Mission</button>
+    <button class="btn btn-ghost" onclick="state.screen='setup';render();">← Change scenario / mode</button>
+  </div>`;
+}
+
+function renderProgress(){
+  const total = totalTaskCount(), done = completedTaskCount();
+  const phases = currentScenario().phases;
+  let segs = '';
+  phases.forEach((p,pi)=>{
+    activeTasks(p).forEach((t,ti)=>{
+      const idx = (function(){ let n=0; for(let i=0;i<pi;i++) n+=activeTasks(phases[i]).length; return n+ti; })();
+      let cls = 'progress-seg';
+      if(idx < done) cls += ' done';
+      else if(idx === done) cls += ' active';
+      segs += `<div class="${cls}"></div>`;
+    });
+  });
+  return `<div class="progress-wrap">
+    <div class="progress-bar">${segs}</div>
+    <div class="progress-label"><span>Phase ${state.phaseIndex+1}/${phases.length} — ${currentPhase().name}</span><span>${done}/${total}</span></div>
+  </div>`;
+}
+
+function renderMonitor(){
+  if(!state.monitorActive) return '';
+  return `<div class="monitor">
+    <div class="monitor-head">
+      <span class="tag">Live Patient Monitor</span>
+      <button class="mute-toggle" onclick="toggleMute()">${state.muted?'🔇 Muted':'🔊 Sound'}</button>
+    </div>
+    <div id="alarm-banner" class="alarm-banner" style="display:none;">
+      <span id="alarm-text"></span>
+    </div>
+    <div class="wave-row">
+      <div class="wave-meta"><div class="wave-name c-hr">HR / ECG</div><div class="wave-num c-hr" id="num-hr">--</div><div class="wave-unit">bpm · normal 50–120</div></div>
+      <div class="wave-canvas-wrap"><canvas id="wave-ecg" class="wave"></canvas></div>
+    </div>
+    <div class="wave-row">
+      <div class="wave-meta"><div class="wave-name c-spo2">SpO2</div><div class="wave-num c-spo2" id="num-spo2">--</div><div class="wave-unit">% · target 90–96</div></div>
+      <div class="wave-canvas-wrap"><canvas id="wave-pleth" class="wave"></canvas></div>
+    </div>
+    <div class="wave-row">
+      <div class="wave-meta"><div class="wave-name c-etco2">EtCO2</div><div class="wave-num c-etco2" id="num-etco2">--</div><div class="wave-unit">mmHg · normal 35–45</div></div>
+      <div class="wave-canvas-wrap"><canvas id="wave-capno" class="wave"></canvas></div>
+    </div>
+    <div class="mini-vitals">
+      <div class="mini-vital">NIBP <b id="num-bp">--</b> mmHg</div>
+      <div class="mini-vital">RR <b id="num-rr">--</b> /min</div>
+      <div class="mini-vital">Temp <b id="num-temp">--</b> °F</div>
+    </div>
+  </div>`;
+}
+
+function optionLetter(i){ return String.fromCharCode(65+i); }
+
+function renderTaskOptions(task){
+  const sub = state.task.submitted;
+  if(task.type==='mcq' || task.type==='dynamic-go-hold'){
+    return task.options.map((o,i)=>{
+      let cls='option';
+      if(state.task.selected===o.id) cls+=' selected';
+      if(sub){
+        cls+=' disabled';
+        const correctId = task.type==='dynamic-go-hold' ? (isGoHoldOk(task._snapshot)?'a':'b') : task.correct;
+        if(o.id===correctId) cls+=' correct';
+        else if(o.id===state.task.selected) cls+=' incorrect';
+      }
+      return `<div class="${cls}" onclick="${sub?'':'selectMcqOption(\''+o.id+'\')'}">
+        <div class="letter">${optionLetter(i)}</div><div>${esc(o.text)}</div>
+      </div>`;
+    }).join('');
+  }
+  // checklist
+  return task.options.map((o,i)=>{
+    let cls='option checkbox';
+    const checked = state.task.checklist.has(o.id);
+    if(checked) cls+=' selected';
+    if(sub){
+      cls+=' disabled';
+      const isCorrect = task.correct.includes(o.id);
+      if(isCorrect) cls+=' correct';
+      else if(checked) cls+=' incorrect';
+    }
+    return `<div class="${cls}" onclick="${sub?'':'toggleChecklistOption(\''+o.id+'\')'}">
+      <div class="letter">${checked?'✓':''}</div><div>${esc(o.text)}</div>
+    </div>`;
+  }).join('') + (sub?'':`<button class="btn btn-outline" style="margin-top:4px;" onclick="confirmChecklist()">Confirm Selections</button>`);
+}
+
+function renderHint(task){
+  const cfg = diffCfg();
+  if(cfg.hints==='none' || state.task.submitted) return '';
+  const text = `<div class="hint-box"><b>Field Guide:</b> ${esc(task.smog)}</div>`;
+  if(cfg.hints==='shown') return text;
+  if(cfg.hints==='button'){
+    if(state.task.hintUsed) return text;
+    return `<button class="btn btn-outline btn-sm" style="margin-bottom:10px;" onclick="useHint()">💡 Show Hint (−2 pts)</button>`;
+  }
+  return '';
+}
+
+function renderFeedback(task){
+  if(!state.task.submitted) return '';
+  const o = state.task.outcome;
+  const cls = o==='correct' ? 'correct' : (o==='partial' ? 'partial':'incorrect');
+  const title = o==='correct' ? '✓ Correct' : o==='partial' ? '~ Partially Correct' : o==='timeout' ? '⏱ Time Expired' : '✗ Incorrect';
+  const isLast = state.phaseIndex===currentScenario().phases.length-1 && state.taskIndex===currentTaskList().length-1;
+  return `<div class="feedback-box ${cls}">
+    <div class="feedback-title">${title}</div>
+    <div>${esc(task.feedback ? (o==='correct'?task.feedback.correct:task.feedback.incorrect) : '')}</div>
+    <div class="smog-ref">📖 ${esc(task.smog)}</div>
+  </div>
+  <button class="btn btn-primary" style="margin-top:12px;" onclick="nextTask()">${isLast?'Finish Mission →':'Continue →'}</button>`;
+}
+
+function renderTimer(){
+  const cfg = diffCfg();
+  if(!cfg || !cfg.timer || state.task.submitted) return '';
+  const t = state.task.timeLeft;
+  let cls='timer-badge';
+  if(t<=5) cls+=' crit'; else if(t<=15) cls+=' warn';
+  return `<div class="${cls}">⏱ ${t}s</div>`;
+}
+
+function renderPhase(){
+  const task = currentTask();
+  const phase = currentPhase();
+  if(!task){ return header()+'<div class="card">Loading…</div>'; }
+  const detail = task.type==='dynamic-go-hold'
+    ? task.detail.replace('Check the live monitor', 'Check the live monitor')
+    : task.detail;
+  return header() + `
+  <div class="hud">
+    <div class="hud-chip">Mode: <b>${DIFFICULTY[state.difficulty].label}</b></div>
+    <div class="hud-chip">Score: <b>${Math.round(state.score)}</b>/${Math.round(state.maxScore)}</div>
+    <button class="btn-ghost btn btn-sm" style="width:auto;" onclick="backToSetup()">Exit</button>
+    ${renderTimer()}
+  </div>
+  ${renderProgress()}
+  ${renderMonitor()}
+  <div class="task-card">
+    <div class="task-cat">${CATEGORY_NAMES[task.category]||task.category} · ${phase.subtitle}</div>
+    <div class="task-prompt">${esc(task.prompt)}</div>
+    <div class="task-detail">${esc(detail)}</div>
+    ${renderHint(task)}
+    ${renderTaskOptions(task)}
+    ${renderFeedback(task)}
+  </div>`;
+}
+
+function renderDebrief(){
+  const pct = state.maxScore>0 ? Math.round((state.score/state.maxScore)*100) : 0;
+  let grade='D', gradeText='Remediate Before Flight', color='var(--red)';
+  if(pct>=90){ grade='A'; gradeText='Mission Ready'; color='var(--green)'; }
+  else if(pct>=75){ grade='B'; gradeText='Proficient'; color='var(--accent)'; }
+  else if(pct>=60){ grade='C'; gradeText='Needs Practice'; color='var(--amber)'; }
+
+  const cats = {};
+  state.log.forEach(l=>{
+    if(!cats[l.category]) cats[l.category]={awarded:0,possible:0};
+    cats[l.category].awarded += l.awarded;
+    cats[l.category].possible += l.possible;
+  });
+  const catRows = Object.keys(cats).map(c=>{
+    const p = cats[c].possible>0 ? Math.round(cats[c].awarded/cats[c].possible*100) : 100;
+    return `<div class="cat-row">
+      <div class="cat-label">${CATEGORY_NAMES[c]||c}</div>
+      <div class="cat-track"><div class="cat-fill" style="width:${p}%;"></div></div>
+      <div class="cat-pct">${p}%</div>
+    </div>`;
+  }).join('');
+
+  const missed = state.log.filter(l=>l.outcome!=='correct');
+  const reviewHtml = missed.length ? missed.map(l=>`
+    <div class="review-item ${l.outcome==='partial'?'partial':''}">
+      <b>${esc(l.prompt)}</b> — <span class="muted small">${l.outcome==='partial'?'partially correct':l.outcome==='timeout'?'timed out':'missed'}</span>
+      <p class="small" style="margin:4px 0;">${esc(l.explanation)}</p>
+      <div class="smog-ref" style="border:none;padding:0;">📖 ${esc(l.smog)}</div>
+    </div>`).join('') : `<p class="muted small">No missed items — clean run.</p>`;
+
+  return header() + `
+  <div class="card grade-hero">
+    <div class="grade-letter" style="color:${color};">${grade}</div>
+    <div class="grade-pct">${gradeText} · ${pct}% · ${DIFFICULTY[state.difficulty].label} mode</div>
+  </div>
+  <div class="card">
+    <h3>Performance by Category</h3>
+    ${catRows}
+  </div>
+  <div class="card">
+    <h3>After-Action Review</h3>
+    ${reviewHtml}
+  </div>
+  <div class="row wrap">
+    <button class="btn btn-primary" onclick="restartMission()">Run Again — ${DIFFICULTY[state.difficulty].label}</button>
+    <button class="btn btn-outline" onclick="backToSetupFromDebrief()">Change Mode</button>
+  </div>
+  <div class="footer-note">
+    ERC-Sim training scenario ${esc(currentScenario().title)}. Content adapted from the 2026 Special Medical Operations Guide (SMOG), En Route Care chapter. For training use only — not a substitute for official protocols, medical direction, or clinical judgment.
+  </div>`;
+}
+function backToSetupFromDebrief(){ state = freshState(); render(); }
+
+/* resize handling for canvases */
+window.addEventListener('resize', ()=>{ waveBuf={ecg:[],pleth:[],capno:[]}; });
+
+/* init */
+render();
+</script>
+</body>
+</html>
